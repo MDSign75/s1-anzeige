@@ -1,0 +1,48 @@
+﻿S1-Anzeige: Daueranzeige für das Display vorne am Acemagic S1
+
+Acht Designs
+1 Kacheln:  Uhrzeit und Datum, sechs Kacheln (CPU, Leistung, RAM, Netz, SSD-Temperatur, SSD belegt)
+2 Tacho:    Rundinstrumente für CPU-Last, CPU-Temperatur, RAM, SSD belegt, darunter Leistung, SSD, Netz
+3 Balken:   Liste mit Balken für CPU-Last, -Temperatur, -Takt, Grafik, RAM, SSD belegt, Leistung
+4 Verlauf:  Kurven der letzten 5 Minuten für CPU-Last, CPU-Temperatur und Netz
+5 Großuhr:  große Uhrzeit mit Sekundenbalken, darunter CPU, Last, RAM, SSD
+6 Analog:   Zifferblatt mit Datum, daneben oder darunter vier Balken
+7 Terminal: grüne Schrift wie auf einer alten Konsole, alle Werte als Text
+8 Nacht:    große Uhr in gedämpftem Rot, sehr dunkel, für Schlaf- oder Arbeitszimmer
+Werte in Rot oder Orange, wenn es eng wird (zum Beispiel CPU ab 85 °C, RAM oder SSD ab 90 %).
+
+Menü in der Taskleiste
+Unten rechts neben der Uhr sitzt ein kleines Display-Symbol (eventuell hinter dem Pfeil ^).
+Klick darauf öffnet das Menü: Design, Ausrichtung, Helligkeit und Nachtmodus.
+Nachtmodus: im eingestellten Zeitraum (zum Beispiel 22 bis 7 Uhr) wird die Anzeige dunkler
+oder zeigt die rote Uhr. Das Menü bietet einige Zeiträume an. Eigene Zeiten stehen in
+s1-anzeige.ini, auf die Minute genau, zum Beispiel nachtvon=20:30 und nachtbis=6.
+Das Menü zeigt solche eigenen Werte dann als "Eigene Zeit" bzw. "Eigener Wert" an.
+Helligkeit heißt hier: Das Programm zeichnet die Farben dunkler,
+das Display selbst hat keine eigene Helligkeitsregelung.
+"Symbol ausblenden" schließt nur das Menü, die Anzeige läuft weiter. Nach der nächsten
+Anmeldung ist das Symbol wieder da.
+
+Umschalten ohne Menü (wirkt nach etwa einer Sekunde, ohne Neustart)
+Im Ordner Umschalten die passende Datei doppelklicken:
+- Design 1 bis 8, oder "Design wechselt alle 5 Minuten" (alle acht der Reihe nach)
+- Drehung 0 / 90 / 180 / 270, je nachdem, wie der S1 steht. 90 und 270 sind die beiden Querlagen.
+Alles steht auch in s1-anzeige.ini und lässt sich dort mit dem Editor ändern.
+
+Einrichten (einmalig)
+1. Den Ordner an seinen festen Platz legen, zum Beispiel C:\Tools\S1-Anzeige.
+   Läuft Avast auf dem S1, braucht der Ordner eine Ausnahme.
+2. Eine von Hand gestartete S1-Anzeige vorher beenden (Task-Manager, Details, S1-Anzeige.exe).
+3. einrichten.cmd doppelklicken und die Frage nach Administratorrechten mit Ja bestätigen.
+   Die Anzeige startet sofort und künftig bei jedem Hochfahren, ohne Fenster und ohne Rückfrage.
+
+Neue Version einspielen
+entfernen.cmd starten, alle neuen Dateien in den Ordner kopieren, einrichten.cmd starten.
+Die eigene s1-anzeige.ini bleibt dabei erhalten.
+
+Wenn etwas nicht stimmt
+- In s1-anzeige.log steht, was das Programm gemacht hat.
+- Sieht das Bild zerhackt aus: in s1-anzeige.ini teilbild=aus einstellen.
+
+Wieder abschalten
+entfernen.cmd doppelklicken. Der automatische Start ist dann weg, die Dateien bleiben.

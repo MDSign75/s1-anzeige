@@ -1,0 +1,8 @@
+dist/
+lib/*.dll
+*.log
+*.log.alt
+s1-anzeige.ini
+S1-Pruefung-Ergebnis.txt
+testbild-*.png
+probe-*.png

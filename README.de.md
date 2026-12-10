@@ -1,0 +1,85 @@
+# S1-Anzeige
+
+Windows-Programm für das kleine Display vorne am Mini-PC ACEMAGIC S1 (320 × 170 Pixel).
+Es läuft ohne Fenster im Hintergrund und zeigt Uhrzeit sowie Werte von CPU, Arbeitsspeicher, SSD und Netzwerk.
+Die mitgelieferte Display-Software des S1 wird damit überflüssig, der Treiber WinRing0 ebenso.
+
+[English description](README.md)
+
+| Kacheln | Tacho | Balken | Verlauf |
+|---|---|---|---|
+| ![Kacheln](screenshots/muster-kacheln-hoch.png) | ![Tacho](screenshots/muster-tacho-hoch.png) | ![Balken](screenshots/muster-balken-hoch.png) | ![Verlauf](screenshots/muster-verlauf-hoch.png) |
+
+| Großuhr | Analog | Terminal | Nacht |
+|---|---|---|---|
+| ![Großuhr](screenshots/muster-uhr-hoch.png) | ![Analog](screenshots/muster-analog-hoch.png) | ![Terminal](screenshots/muster-terminal-hoch.png) | ![Nacht](screenshots/muster-nacht-hoch.png) |
+
+Jedes Design gibt es auch quer (siehe Ordner `screenshots`).
+
+## Was es kann
+
+- Acht Designs: Kacheln, Tacho, Balken, Kurven der letzten 5 Minuten, Großuhr, Analoguhr, grüne Terminal-Schrift und eine gedämpft rote Nachtuhr. Auf Wunsch wechseln sie sich alle paar Minuten ab.
+- Drehung in 90-Grad-Schritten, je nachdem, wie der S1 steht.
+- Symbol unten rechts neben der Windows-Uhr mit Menü für Design, Ausrichtung, Helligkeit und Nachtmodus.
+- Helligkeit 25 bis 100 % (das Programm zeichnet die Farben dunkler, das Display hat keine eigene Regelung). Der Nachtmodus dimmt im eingestellten Zeitraum oder zeigt die rote Nachtuhr.
+- Werte: CPU-Temperatur, Last, Takt und Leistung, Grafik-Last, Arbeitsspeicher, SSD-Temperatur und Belegung, Netzwerk-Tempo der echten Anschlüsse, Laufzeit.
+- Hohe Werte werden orange oder rot (zum Beispiel CPU ab 85 °C, RAM oder SSD ab 90 %).
+- Änderungen in `s1-anzeige.ini` gelten nach etwa einer Sekunde, ohne Neustart. Im Ordner `Umschalten` liegt für jedes Design und jede Drehung eine Datei zum Doppelklicken.
+- Nach dem ersten ganzen Bild schickt das Programm nur die geänderten Stellen. So läuft die Uhr sekundengenau.
+- Start beim Hochfahren über die Windows-Aufgabenplanung als SYSTEM. Es kommt keine Rückfrage, und niemand muss angemeldet sein.
+
+## Voraussetzungen
+
+- ACEMAGIC S1 mit Windows 10 oder 11 (getestet auf einem S1 mit Intel N97 und Windows 11).
+- Der Treiber [PawnIO](https://pawnio.eu). LibreHardwareMonitor liest damit Temperaturen und Leistung. Fehlt er, bleiben diese Werte leer.
+- Die originale ACEMAGIC-Display-Software muss deinstalliert oder abgeschaltet sein. Beide Programme können das Display nicht gleichzeitig nutzen.
+
+## Einrichten
+
+1. `S1-Anzeige.zip` aus den [Releases](https://github.com/MDSign75/s1-anzeige/releases) laden und in einen festen Ordner entpacken, zum Beispiel `C:\Tools\S1-Anzeige`.
+2. `einrichten.cmd` doppelklicken und die Frage nach Administratorrechten bestätigen. Die Anzeige startet sofort und künftig bei jedem Hochfahren, das Menü-Symbol bei jeder Anmeldung.
+3. Abschalten: `entfernen.cmd` doppelklicken. Die Dateien bleiben im Ordner.
+
+## Einstellungen (`s1-anzeige.ini`)
+
+| Eintrag | Werte | Standard |
+|---|---|---|
+| `design` | `kacheln`, `tacho`, `balken`, `verlauf`, `uhr`, `analog`, `terminal`, `nacht`, `wechsel` (alle im Wechsel) | `kacheln` |
+| `wechselminuten` | Minuten je Design bei `design=wechsel` | `5` |
+| `drehung` | `0`, `180` hochkant; `90`, `270` quer | `0` |
+| `teilbild` | `an` schickt nur geänderte Stellen, `aus` immer das ganze Bild (langsam, Uhr nur mit Minuten) | `an` |
+| `messintervall` | Sekunden zwischen zwei Messungen, 1 bis 60 | `2` |
+| `helligkeit` | Helligkeit in Prozent, 10 bis 100 | `100` |
+| `nachtmodus` | `aus`, `dimmen` (nachts dunkler), `design` (nachts rote Uhr) | `aus` |
+| `nachtvon`, `nachtbis` | Beginn und Ende der Nacht, `22` oder `22:30` | `22`, `7` |
+| `nachthelligkeit` | Helligkeit nachts bei `nachtmodus=dimmen` | `30` |
+
+## Warnungen vom Virenschutz
+
+Die Exe-Dateien sind neu und haben keine Code-Signatur. Sie verlangen Administratorrechte, lesen Hardware-Sensoren aus und sprechen ein USB-Gerät an. Manche Virenscanner halten das für verdächtig (Avast meldete beim Entwickeln „IDP.Generic“). Der komplette Quelltext liegt in `src`, das Programm lässt sich selbst bauen. Notfalls für den Programmordner eine Ausnahme einrichten.
+
+## Prüfprogramm
+
+`S1-Pruefung.zip` enthält einen einmaligen Test. Er schreibt alle Sensoren, die LibreHardwareMonitor findet, in `S1-Pruefung-Ergebnis.txt` und zeigt eine Minute lang ein Testbild auf dem Display, 30 Sekunden quer und 30 Sekunden hochkant.
+
+## Selbst bauen
+
+Gebaut wird mit dem C#-Compiler, der in Windows steckt (.NET Framework 4.x). Visual Studio ist nicht nötig.
+
+1. Die Bibliotheken aus `lib/README.md` in den Ordner `lib` legen.
+2. `powershell -ExecutionPolicy Bypass -File build.ps1` ausführen.
+3. Programme und Release-Zips liegen danach in `dist`.
+
+## So funktioniert das Display
+
+Das Display ist ein USB-HID-Gerät (VID 04D9, PID FD01, Schnittstelle 1) mit einem Bildspeicher von 320 × 170 Pixeln in RGB565. Ein ganzes Bild dauert etwa 2,2 Sekunden. Darum schickt das Programm nach dem ersten Bild nur die geänderten Stellen, in Streifen von bis zu 12 × 170 Pixeln, die zur Lage des Bildes passen. Zusätzlich wird jede Sekunde ein weiterer Streifen aufgefrischt, falls das Display ein Paket verpasst hat. Jede Sekunde erwartet das Display ein Lebenszeichen mit der Uhrzeit.
+
+Die Beschreibung der Ansteuerung stammt von [tjaworski/AceMagic-S1-LED-TFT-Linux](https://github.com/tjaworski/AceMagic-S1-LED-TFT-Linux). Dieses Programm ist eine eigene Umsetzung für Windows und enthält keinen Code aus jenem Projekt.
+
+Bekannte Grenze: Die Lüfterdrehzahl des S1 gibt es nicht. LibreHardwareMonitor erkennt den Lüfter-Chip auf der Hauptplatine des S1 nicht.
+
+## Lizenz
+
+Der Code in diesem Projekt steht unter der MIT-Lizenz, siehe `LICENSE`. Die mitgelieferten Bibliotheken behalten ihre eigenen Lizenzen, siehe `THIRD-PARTY-NOTICES.md`.
+
+Dieses Projekt hat keine Verbindung zu ACEMAGIC.
