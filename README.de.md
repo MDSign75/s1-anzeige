@@ -76,7 +76,7 @@ Das Display ist ein USB-HID-Gerät (VID 04D9, PID FD01, Schnittstelle 1) mit ein
 
 Die Beschreibung der Ansteuerung stammt von [tjaworski/AceMagic-S1-LED-TFT-Linux](https://github.com/tjaworski/AceMagic-S1-LED-TFT-Linux). Dieses Programm ist eine eigene Umsetzung für Windows und enthält keinen Code aus jenem Projekt.
 
-Bekannte Grenze: Die Lüfterdrehzahl des S1 gibt es nicht. LibreHardwareMonitor erkennt den Lüfter-Chip auf der Hauptplatine des S1 nicht.
+Bekannte Grenze: Die Lüfterdrehzahl des S1 gibt es nicht. LibreHardwareMonitor findet am S1 keinen Lüfter-Sensor. Die originale ACEMAGIC-Software zeigt zwar eine Drehzahl an, aber tjaworski hat das [getestet](https://github.com/tjaworski/AceMagic-S1-LED-TFT-Linux): Bei abgestecktem Lüfter zeigte sie weiter etwa 1000 U/min, unter CPU-Last stieg der Wert sogar. Die Zahl war also nie gemessen. Die S1-Anzeige zeigt an dieser Stelle die SSD-Belegung.
 
 ## Lizenz
 

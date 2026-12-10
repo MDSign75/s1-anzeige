@@ -78,7 +78,7 @@ The display is a USB HID device (VID 04D9, PID FD01, interface 1) with a 320 × 
 
 The protocol description comes from [tjaworski/AceMagic-S1-LED-TFT-Linux](https://github.com/tjaworski/AceMagic-S1-LED-TFT-Linux). This program is a separate implementation for Windows and contains no code from that project.
 
-Known limit: the fan speed of the S1 is not available. LibreHardwareMonitor does not detect the fan controller of the S1 mainboard.
+Known limit: the fan speed of the S1 is not available. LibreHardwareMonitor finds no fan sensor on the S1. The original ACEMAGIC software shows a fan speed, but tjaworski [tested it](https://github.com/tjaworski/AceMagic-S1-LED-TFT-Linux): with the fan unplugged it still showed about 1000 RPM, and the value rose under CPU load. So that number was never measured, and S1-Anzeige shows the SSD usage in its place.
 
 ## License
 
