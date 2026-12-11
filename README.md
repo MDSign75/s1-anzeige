@@ -18,9 +18,9 @@ Every design also has a landscape layout (see the `screenshots` folder).
 
 ## Features
 
-- Eight designs: tiles, gauges, bars, history graphs of the last 5 minutes, big clock, analog clock, green terminal text, dim red night clock. Optional automatic change every few minutes.
+- Eight designs: tiles, gauges, bars, history graphs of the last 5 minutes, big clock, analog clock, green terminal text, dim red night clock. Optional automatic change every few minutes, through all designs or a selection.
 - Rotation in 90 degree steps for every way the S1 can stand.
-- Tray icon next to the Windows clock with a menu for design, rotation, brightness and night mode.
+- Tray icon next to the Windows clock: a click opens a quick menu for design, rotation, brightness and night mode, a double click opens a settings window with preview pictures of all designs.
 - Brightness 25 to 100 % (the program draws darker colors, the display has no brightness control of its own). Night mode dims the screen or switches to the red night clock during set hours.
 - Values: CPU temperature, load, clock and package power, GPU load, RAM, SSD temperature and used space, network speed of the physical adapters, uptime.
 - Values turn orange or red when they get high (for example CPU from 85 °C, RAM or SSD from 90 %).
@@ -48,11 +48,12 @@ The file names and messages are in German. `ANLEITUNG.txt` explains everything i
 
 | Key | Values | Default |
 |---|---|---|
-| `design` | `kacheln` (tiles), `tacho` (gauges), `balken` (bars), `verlauf` (history), `uhr` (big clock), `analog`, `terminal`, `nacht` (night), `wechsel` (rotate through all) | `kacheln` |
+| `design` | `kacheln` (tiles), `tacho` (gauges), `balken` (bars), `verlauf` (history), `uhr` (big clock), `analog`, `terminal`, `nacht` (night), `wechsel` (rotate through the designs in `wechselliste`) | `kacheln` |
 | `wechselminuten` | minutes per design when `design=wechsel` | `5` |
+| `wechselliste` | designs used by `design=wechsel`, comma separated (e.g. `kacheln,tacho,uhr`), or `alle`. The tray menu sets it with checkboxes | `alle` |
 | `drehung` | `0`, `180` portrait; `90`, `270` landscape | `0` |
 | `teilbild` | `an` sends only changed blocks, `aus` always sends the full frame (slow, clock shows minutes only) | `an` |
-| `streifen` | strip width in pixels for `teilbild=an`, 4 to 12. 6 keeps every packet below 1024 pixels, 12 was the setting up to version 1.0 | `6` |
+| `streifen` | strip width in pixels for `teilbild=an`, 4 to 12. 12 builds the picture fastest, 6 keeps every packet below 1024 pixels (default in 1.1) | `12` |
 | `messintervall` | seconds between sensor readings, 1 to 60 | `2` |
 | `helligkeit` | brightness in percent, 10 to 100 | `100` |
 | `nachtmodus` | `aus` (off), `dimmen` (dim at night), `design` (night clock at night) | `aus` |
@@ -77,7 +78,7 @@ The build uses the C# compiler that ships with Windows (.NET Framework 4.x). No 
 
 ## How the display works
 
-The display is a USB HID device (VID 04D9, PID FD01, interface 1) with a 320 × 170 RGB565 frame buffer. A full frame takes about 2.2 seconds, so after the first frame the program sends only the changed parts, in strips of 6 × 170 pixels (portrait) or 160 × 6 pixels (landscape) that follow the screen orientation. A packet holds about 2000 pixels, but according to [M-Lietz/acemagic-s1-display](https://github.com/M-Lietz/acemagic-s1-display) the firmware sometimes rejects nearly full packets and works reliably with at most 1024 pixels, so S1-Anzeige stays below that limit since version 1.1. One more strip is refreshed every second in case the display missed a packet. The display expects a heartbeat with the current time every second.
+The display is a USB HID device (VID 04D9, PID FD01, interface 1) with a 320 × 170 RGB565 frame buffer. A full frame takes about 2.2 seconds, so after the first frame the program sends only the changed parts, in strips of 12 × 170 pixels (portrait) or 160 × 12 pixels (landscape) that follow the screen orientation. A packet holds about 2000 pixels. According to [M-Lietz/acemagic-s1-display](https://github.com/M-Lietz/acemagic-s1-display) the firmware sometimes rejects nearly full packets and works reliably with at most 1024 pixels. Version 1.1 therefore used 6 pixel strips, but the screen then builds up visibly piece by piece, so 1.2 is back to 12. If parts of the old image stay visible after a change, set `streifen=6` (or 4). One more strip is refreshed every second in case the display missed a packet. The display expects a heartbeat with the current time every second.
 
 The protocol description comes from [tjaworski/AceMagic-S1-LED-TFT-Linux](https://github.com/tjaworski/AceMagic-S1-LED-TFT-Linux). This program is a separate implementation for Windows and contains no code from that project.
 

@@ -18,9 +18,9 @@ Jedes Design gibt es auch quer (siehe Ordner `screenshots`).
 
 ## Was es kann
 
-- Acht Designs: Kacheln, Tacho, Balken, Kurven der letzten 5 Minuten, Großuhr, Analoguhr, grüne Terminal-Schrift und eine gedämpft rote Nachtuhr. Auf Wunsch wechseln sie sich alle paar Minuten ab.
+- Acht Designs: Kacheln, Tacho, Balken, Kurven der letzten 5 Minuten, Großuhr, Analoguhr, grüne Terminal-Schrift und eine gedämpft rote Nachtuhr. Auf Wunsch wechseln sie sich alle paar Minuten ab, auch nur eine Auswahl davon.
 - Drehung in 90-Grad-Schritten, je nachdem, wie der S1 steht.
-- Symbol unten rechts neben der Windows-Uhr mit Menü für Design, Ausrichtung, Helligkeit und Nachtmodus.
+- Symbol unten rechts neben der Windows-Uhr: Ein Klick öffnet ein Schnellmenü für Design, Ausrichtung, Helligkeit und Nachtmodus, ein Doppelklick ein Einstellungsfenster mit Vorschaubildern aller Designs.
 - Helligkeit 25 bis 100 % (das Programm zeichnet die Farben dunkler, das Display hat keine eigene Regelung). Der Nachtmodus dimmt im eingestellten Zeitraum oder zeigt die rote Nachtuhr.
 - Werte: CPU-Temperatur, Last, Takt und Leistung, Grafik-Last, Arbeitsspeicher, SSD-Temperatur und Belegung, Netzwerk-Tempo der echten Anschlüsse, Laufzeit.
 - Hohe Werte werden orange oder rot (zum Beispiel CPU ab 85 °C, RAM oder SSD ab 90 %).
@@ -46,11 +46,12 @@ Wer den Download prüfen will: Zu jedem Release gehört die Datei `SHA256SUMS.tx
 
 | Eintrag | Werte | Standard |
 |---|---|---|
-| `design` | `kacheln`, `tacho`, `balken`, `verlauf`, `uhr`, `analog`, `terminal`, `nacht`, `wechsel` (alle im Wechsel) | `kacheln` |
+| `design` | `kacheln`, `tacho`, `balken`, `verlauf`, `uhr`, `analog`, `terminal`, `nacht`, `wechsel` (die Designs aus `wechselliste` im Wechsel) | `kacheln` |
 | `wechselminuten` | Minuten je Design bei `design=wechsel` | `5` |
+| `wechselliste` | Designs für `design=wechsel`, mit Komma getrennt (z. B. `kacheln,tacho,uhr`), oder `alle`. Das Menü in der Taskleiste setzt sie per Haken | `alle` |
 | `drehung` | `0`, `180` hochkant; `90`, `270` quer | `0` |
 | `teilbild` | `an` schickt nur geänderte Stellen, `aus` immer das ganze Bild (langsam, Uhr nur mit Minuten) | `an` |
-| `streifen` | Breite der Streifen bei `teilbild=an` in Pixeln, 4 bis 12. 6 hält jedes Paket unter 1024 Pixeln, 12 war die Einstellung bis Version 1.0 | `6` |
+| `streifen` | Breite der Streifen bei `teilbild=an` in Pixeln, 4 bis 12. 12 baut das Bild am schnellsten auf, 6 hält jedes Paket unter 1024 Pixeln (Standard in 1.1) | `12` |
 | `messintervall` | Sekunden zwischen zwei Messungen, 1 bis 60 | `2` |
 | `helligkeit` | Helligkeit in Prozent, 10 bis 100 | `100` |
 | `nachtmodus` | `aus`, `dimmen` (nachts dunkler), `design` (nachts rote Uhr) | `aus` |
@@ -75,7 +76,7 @@ Gebaut wird mit dem C#-Compiler, der in Windows steckt (.NET Framework 4.x). Vis
 
 ## So funktioniert das Display
 
-Das Display ist ein USB-HID-Gerät (VID 04D9, PID FD01, Schnittstelle 1) mit einem Bildspeicher von 320 × 170 Pixeln in RGB565. Ein ganzes Bild dauert etwa 2,2 Sekunden. Darum schickt das Programm nach dem ersten Bild nur die geänderten Stellen, in Streifen von 6 × 170 Pixeln (hochkant) oder 160 × 6 Pixeln (quer), die zur Lage des Bildes passen. Ein Paket fasst gut 2000 Pixel. Laut [M-Lietz/acemagic-s1-display](https://github.com/M-Lietz/acemagic-s1-display) quittiert die Firmware fast volle Pakete aber gelegentlich mit Fehlern und läuft mit höchstens 1024 Pixeln stabil. Darum bleibt die S1-Anzeige seit Version 1.1 unter dieser Grenze. Zusätzlich wird jede Sekunde ein weiterer Streifen aufgefrischt, falls das Display ein Paket verpasst hat. Jede Sekunde erwartet das Display ein Lebenszeichen mit der Uhrzeit.
+Das Display ist ein USB-HID-Gerät (VID 04D9, PID FD01, Schnittstelle 1) mit einem Bildspeicher von 320 × 170 Pixeln in RGB565. Ein ganzes Bild dauert etwa 2,2 Sekunden. Darum schickt das Programm nach dem ersten Bild nur die geänderten Stellen, in Streifen von 12 × 170 Pixeln (hochkant) oder 160 × 12 Pixeln (quer), die zur Lage des Bildes passen. Ein Paket fasst gut 2000 Pixel. Laut [M-Lietz/acemagic-s1-display](https://github.com/M-Lietz/acemagic-s1-display) quittiert die Firmware fast volle Pakete aber gelegentlich mit Fehlern und läuft mit höchstens 1024 Pixeln stabil. Version 1.1 hat darum 6 Pixel breite Streifen geschickt. Dann baut sich das Bild aber sichtbar Stück für Stück auf, darum ist 1.2 wieder bei 12. Bleiben nach Änderungen Reste des alten Bildes stehen, hilft `streifen=6` (oder 4). Zusätzlich wird jede Sekunde ein weiterer Streifen aufgefrischt, falls das Display ein Paket verpasst hat. Jede Sekunde erwartet das Display ein Lebenszeichen mit der Uhrzeit.
 
 Die Beschreibung der Ansteuerung stammt von [tjaworski/AceMagic-S1-LED-TFT-Linux](https://github.com/tjaworski/AceMagic-S1-LED-TFT-Linux). Dieses Programm ist eine eigene Umsetzung für Windows und enthält keinen Code aus jenem Projekt.
 

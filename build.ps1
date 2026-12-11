@@ -49,8 +49,26 @@ Copy-Item (Join-Path $root "scripts\*") $a -Recurse
 # Tray menu: no libraries, normal user rights
 $out = & $csc /nologo /target:winexe /codepage:65001 "/out:$a\S1-Menue.exe" `
     "/reference:System.Windows.Forms.dll" "/reference:System.Drawing.dll" "/reference:System.Core.dll" `
-    (Join-Path $root "src\S1Menue.cs") 2>&1
-if ($LASTEXITCODE -ne 0) { $out | ForEach-Object { Write-Host $_ }; throw "Compiler error in S1Menue.cs" }
+    (Join-Path $root "src\S1Menue.cs") (Join-Path $root "src\S1Fenster.cs") 2>&1
+if ($LASTEXITCODE -ne 0) { $out | ForEach-Object { Write-Host $_ }; throw "Compiler error in S1Menue.cs / S1Fenster.cs" }
+# Preview pictures for the settings window: build a copy without admin rights, run it with /muster (no window, no display access)
+$tmp = Join-Path $env:TEMP ("s1vorschau-" + [guid]::NewGuid().ToString("N"))
+[void](New-Item -ItemType Directory -Force $tmp)
+$mf2 = Join-Path $tmp "app.manifest"
+[IO.File]::WriteAllText($mf2, $manifest.Replace('level="' + $Ebene + '"', 'level="asInvoker"'), (New-Object System.Text.UTF8Encoding($false)))
+$out = & $csc /nologo /target:winexe /codepage:65001 "/out:$tmp\S1-Anzeige.exe" "/win32manifest:$mf2" `
+    "/reference:$lib\LibreHardwareMonitorLib.dll" "/reference:$lib\HidSharp.dll" `
+    "/reference:System.Drawing.dll" "/reference:System.ServiceProcess.dll" "/reference:System.Core.dll" `
+    (Join-Path $root "src\S1Anzeige.cs") 2>&1
+if ($LASTEXITCODE -ne 0) { $out | ForEach-Object { Write-Host $_ }; throw "Compiler error (preview copy)" }
+foreach ($d in $benoetigt) { Copy-Item (Join-Path $lib $d) $tmp }
+$pr = Start-Process (Join-Path $tmp "S1-Anzeige.exe") -ArgumentList "/muster" -Wait -PassThru -WindowStyle Hidden
+if ($pr.ExitCode -ne 0) { throw "Preview pictures failed" }
+$vs = Join-Path $a "vorschau"
+[void](New-Item -ItemType Directory -Force $vs)
+Get-ChildItem $tmp -Filter "muster-*.png" | Where-Object { $_.Name -match '-(hoch|quer)\.png$' } |
+    ForEach-Object { Copy-Item $_.FullName (Join-Path $vs ($_.Name -replace '^muster-', '')) }
+Remove-Item $tmp -Recurse -Force
 $p = Bauen "S1Pruefung.cs" "S1-Pruefung"
 Remove-Item $mf -ErrorAction SilentlyContinue
 
