@@ -1,6 +1,6 @@
 ﻿S1-Anzeige: Daueranzeige für das Display vorne am Acemagic S1
 
-Acht Designs
+Zwölf Designs
 1 Kacheln:  Uhrzeit und Datum, sechs Kacheln (CPU, Leistung, RAM, Netz, SSD-Temperatur, SSD belegt)
 2 Tacho:    Rundinstrumente für CPU-Last, CPU-Temperatur, RAM, SSD belegt, darunter Leistung, SSD, Netz
 3 Balken:   Liste mit Balken für CPU-Last, -Temperatur, -Takt, Grafik, RAM, SSD belegt, Leistung
@@ -9,6 +9,10 @@ Acht Designs
 6 Analog:   Zifferblatt mit Datum, daneben oder darunter vier Balken
 7 Terminal: grüne Schrift wie auf einer alten Konsole, alle Werte als Text
 8 Nacht:    große Uhr in gedämpftem Rot, sehr dunkel, für Schlaf- oder Arbeitszimmer
+9 Ringe:    CPU-Last, CPU-Temperatur und RAM als drei Ringe ineinander, daneben die Werte
+10 Nadel:   zwei Zeigerinstrumente mit Skala für CPU-Last und CPU-Temperatur
+11 Säulen:  Pegel aus einzelnen Segmenten, die oben orange und rot werden
+12 LCD:     Ziffern aus sieben Balken in Bernstein, wie ein alter Radiowecker
 Werte in Rot oder Orange, wenn es eng wird (zum Beispiel CPU ab 85 °C, RAM oder SSD ab 90 %).
 
 Menü in der Taskleiste
@@ -34,7 +38,7 @@ wechselliste=kacheln,tacho,uhr (oder wechselliste=alle).
 
 Umschalten ohne Menü (wirkt nach etwa einer Sekunde, ohne Neustart)
 Im Ordner Umschalten die passende Datei doppelklicken:
-- Design 1 bis 8, oder "Design wechselt alle 5 Minuten" (die angehakten Designs der Reihe nach)
+- Design 1 bis 12, oder "Design wechselt alle 5 Minuten" (die angehakten Designs der Reihe nach)
 - Drehung 0 / 90 / 180 / 270, je nachdem, wie der S1 steht. 90 und 270 sind die beiden Querlagen.
 Alles steht auch in s1-anzeige.ini und lässt sich dort mit dem Editor ändern.
 
