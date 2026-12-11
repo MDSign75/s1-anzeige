@@ -21,7 +21,7 @@ Jedes Design gibt es auch quer (siehe Ordner `screenshots`).
 - Acht Designs: Kacheln, Tacho, Balken, Kurven der letzten 5 Minuten, Großuhr, Analoguhr, grüne Terminal-Schrift und eine gedämpft rote Nachtuhr. Auf Wunsch wechseln sie sich alle paar Minuten ab, auch nur eine Auswahl davon.
 - Drehung in 90-Grad-Schritten, je nachdem, wie der S1 steht.
 - Symbol unten rechts neben der Windows-Uhr: Ein Klick öffnet ein Schnellmenü für Design, Ausrichtung, Helligkeit und Nachtmodus, ein Doppelklick ein Einstellungsfenster mit Vorschaubildern aller Designs.
-- Helligkeit 25 bis 100 % (das Programm zeichnet die Farben dunkler, das Display hat keine eigene Regelung). Der Nachtmodus dimmt im eingestellten Zeitraum oder zeigt die rote Nachtuhr.
+- Helligkeit 10 bis 100 % (das Programm zeichnet die Farben dunkler, das Display hat keine eigene Regelung). Der Nachtmodus dimmt im eingestellten Zeitraum oder zeigt die rote Nachtuhr.
 - Werte: CPU-Temperatur, Last, Takt und Leistung, Grafik-Last, Arbeitsspeicher, SSD-Temperatur und Belegung, Netzwerk-Tempo der echten Anschlüsse, Laufzeit.
 - Hohe Werte werden orange oder rot (zum Beispiel CPU ab 85 °C, RAM oder SSD ab 90 %).
 - Änderungen in `s1-anzeige.ini` gelten nach etwa einer Sekunde, ohne Neustart. Im Ordner `Umschalten` liegt für jedes Design und jede Drehung eine Datei zum Doppelklicken.
@@ -42,13 +42,36 @@ Jedes Design gibt es auch quer (siehe Ordner `screenshots`).
 
 Wer den Download prüfen will: Zu jedem Release gehört die Datei `SHA256SUMS.txt`. In PowerShell muss `Get-FileHash S1-Anzeige.zip` denselben Wert zeigen wie diese Datei. Ein anderer Wert heißt, die Datei wurde verändert oder ist beschädigt.
 
+## Bedienung
+
+Nach dem Einrichten steht unten rechts neben der Windows-Uhr ein Symbol. Bei ausgeblendeten Symbolen steckt es hinter dem kleinen Pfeil.
+
+- **Klick oder Rechtsklick:** Schnellmenü mit Design, Ausrichtung, Helligkeit und Nachtmodus.
+- **Doppelklick** (oder „Einstellungen öffnen …“ oben im Schnellmenü): Einstellungsfenster.
+
+Im Fenster gilt jede Änderung sofort, einen Speichern-Knopf gibt es nicht. Die laufende Anzeige übernimmt sie nach etwa einer Sekunde. Die Zeile unten zeigt, ob die Anzeige gerade läuft.
+
+**Seite Design:** Zu jedem Design gibt es ein Vorschaubild. Ein Klick auf das Bild zeigt dieses Design fest an, es bekommt einen blauen Rahmen. Oben stellst du um auf „Designs wechseln“ und wählst die Minuten. Der Haken „Im Wechsel“ unter jedem Bild bestimmt, welche Designs dann drankommen. Ein Haken bleibt immer gesetzt. Steht der S1 quer, zeigt das Fenster die Querfassung der Bilder.
+
+![Einstellungsfenster, Seite Design](screenshots/einstellungen-design.png)
+
+**Seite Anzeige:** Ausrichtung des S1, Helligkeit als Schieberegler, Nachtmodus mit Beginn und Ende der Nacht sowie der Helligkeit nachts.
+
+![Einstellungsfenster, Seite Anzeige](screenshots/einstellungen-anzeige.png)
+
+**Seite Erweitert:** Übertragung (nur geänderte Stellen, Streifenbreite), Abstand der Messungen und Knöpfe, die Einstellungsdatei, Protokoll und Programmordner öffnen.
+
+![Einstellungsfenster, Seite Erweitert](screenshots/einstellungen-erweitert.png)
+
+Alles, was das Fenster einstellt, steht auch in `s1-anzeige.ini` und lässt sich dort von Hand ändern.
+
 ## Einstellungen (`s1-anzeige.ini`)
 
 | Eintrag | Werte | Standard |
 |---|---|---|
 | `design` | `kacheln`, `tacho`, `balken`, `verlauf`, `uhr`, `analog`, `terminal`, `nacht`, `wechsel` (die Designs aus `wechselliste` im Wechsel) | `kacheln` |
 | `wechselminuten` | Minuten je Design bei `design=wechsel` | `5` |
-| `wechselliste` | Designs für `design=wechsel`, mit Komma getrennt (z. B. `kacheln,tacho,uhr`), oder `alle`. Das Menü in der Taskleiste setzt sie per Haken | `alle` |
+| `wechselliste` | Designs für `design=wechsel`, mit Komma getrennt (z. B. `kacheln,tacho,uhr`), oder `alle`. Schnellmenü und Einstellungsfenster setzen sie per Haken | `alle` |
 | `drehung` | `0`, `180` hochkant; `90`, `270` quer | `0` |
 | `teilbild` | `an` schickt nur geänderte Stellen, `aus` immer das ganze Bild (langsam, Uhr nur mit Minuten) | `an` |
 | `streifen` | Breite der Streifen bei `teilbild=an` in Pixeln, 4 bis 12. 12 baut das Bild am schnellsten auf, 6 hält jedes Paket unter 1024 Pixeln (Standard in 1.1) | `12` |

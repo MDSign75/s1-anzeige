@@ -21,7 +21,7 @@ Every design also has a landscape layout (see the `screenshots` folder).
 - Eight designs: tiles, gauges, bars, history graphs of the last 5 minutes, big clock, analog clock, green terminal text, dim red night clock. Optional automatic change every few minutes, through all designs or a selection.
 - Rotation in 90 degree steps for every way the S1 can stand.
 - Tray icon next to the Windows clock: a click opens a quick menu for design, rotation, brightness and night mode, a double click opens a settings window with preview pictures of all designs.
-- Brightness 25 to 100 % (the program draws darker colors, the display has no brightness control of its own). Night mode dims the screen or switches to the red night clock during set hours.
+- Brightness 10 to 100 % (the program draws darker colors, the display has no brightness control of its own). Night mode dims the screen or switches to the red night clock during set hours.
 - Values: CPU temperature, load, clock and package power, GPU load, RAM, SSD temperature and used space, network speed of the physical adapters, uptime.
 - Values turn orange or red when they get high (for example CPU from 85 °C, RAM or SSD from 90 %).
 - Changes in `s1-anzeige.ini` apply within about one second, no restart needed. The `Umschalten` folder has one double-click file per design and rotation.
@@ -44,13 +44,36 @@ Optional check of the download: every release has a file `SHA256SUMS.txt`. In Po
 
 The file names and messages are in German. `ANLEITUNG.txt` explains everything in German.
 
+## Usage
+
+After installing, an icon sits next to the Windows clock. If tray icons are hidden, it is behind the small arrow.
+
+- **Click or right-click:** quick menu with design, rotation, brightness and night mode.
+- **Double-click** (or "Einstellungen öffnen …" at the top of the quick menu): settings window.
+
+In the window every change applies at once, there is no save button. The running display picks it up after about a second. The line at the bottom shows whether the display is running.
+
+**Design tab:** every design has a preview picture. Clicking a picture shows that design permanently and marks it with a blue frame. Switch to "Designs wechseln" at the top to rotate and set the minutes. The checkbox "Im Wechsel" under each picture decides which designs take part in the rotation. At least one stays ticked. When the S1 stands sideways, the window shows the landscape pictures.
+
+![Settings window, design tab](screenshots/einstellungen-design.png)
+
+**Anzeige tab:** rotation of the S1, brightness slider, night mode with start and end of the night and the night brightness.
+
+![Settings window, display tab](screenshots/einstellungen-anzeige.png)
+
+**Erweitert tab:** transfer settings (changed parts only, strip width), measuring interval, and buttons that open the settings file, the log and the program folder.
+
+![Settings window, advanced tab](screenshots/einstellungen-erweitert.png)
+
+Everything the window sets is stored in `s1-anzeige.ini` and can be edited there by hand as well. The window is in German.
+
 ## Settings (`s1-anzeige.ini`)
 
 | Key | Values | Default |
 |---|---|---|
 | `design` | `kacheln` (tiles), `tacho` (gauges), `balken` (bars), `verlauf` (history), `uhr` (big clock), `analog`, `terminal`, `nacht` (night), `wechsel` (rotate through the designs in `wechselliste`) | `kacheln` |
 | `wechselminuten` | minutes per design when `design=wechsel` | `5` |
-| `wechselliste` | designs used by `design=wechsel`, comma separated (e.g. `kacheln,tacho,uhr`), or `alle`. The tray menu sets it with checkboxes | `alle` |
+| `wechselliste` | designs used by `design=wechsel`, comma separated (e.g. `kacheln,tacho,uhr`), or `alle`. The quick menu and the settings window set it with checkboxes | `alle` |
 | `drehung` | `0`, `180` portrait; `90`, `270` landscape | `0` |
 | `teilbild` | `an` sends only changed blocks, `aus` always sends the full frame (slow, clock shows minutes only) | `an` |
 | `streifen` | strip width in pixels for `teilbild=an`, 4 to 12. 12 builds the picture fastest, 6 keeps every packet below 1024 pixels (default in 1.1) | `12` |
