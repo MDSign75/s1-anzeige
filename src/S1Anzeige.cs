@@ -29,7 +29,7 @@ public static class S1Anzeige
 {
     const int VID = 0x04D9, PID = 0xFD01;
     const int B = 320, H = 170;          // Speicher des Displays (roh, quer)
-    static readonly string[] Designs = { "kacheln", "tacho", "balken", "verlauf", "uhr", "analog", "terminal", "nacht" };
+    static readonly string[] Designs = { "kacheln", "tacho", "balken", "verlauf", "uhr", "analog", "terminal", "nacht", "ringe", "nadel", "saeulen", "lcd" };
     static CultureInfo de = new CultureInfo("de-DE");
     static string ordner, logDatei, iniDatei;
     static int paketLaenge = 4105;
@@ -91,7 +91,7 @@ public static class S1Anzeige
                 File.WriteAllText(iniDatei,
                     "# Einstellungen der S1-Anzeige. Aenderungen gelten nach etwa einer Sekunde, ohne Neustart.\r\n" +
                     "#\r\n" +
-                    "# design = kacheln | tacho | balken | verlauf | uhr | analog | terminal | nacht | wechsel\r\n" +
+                    "# design = kacheln | tacho | balken | verlauf | uhr | analog | terminal | nacht | ringe | nadel | saeulen | lcd | wechsel\r\n" +
                     "#   wechsel: die Designs aus wechselliste wechseln sich alle 'wechselminuten' ab\r\n" +
                     "design=kacheln\r\n" +
                     "wechselminuten=5\r\n" +
@@ -521,6 +521,10 @@ public static class S1Anzeige
                 case "analog": Analog(g, w, bw, bh, quer); break;
                 case "terminal": Terminal(g, w, bw, bh, quer, sek); break;
                 case "nacht": Nacht(g, w, bw, bh, quer); break;
+                case "ringe": Ringe(g, w, bw, bh, quer, sek); break;
+                case "nadel": Nadel(g, w, bw, bh, quer, sek); break;
+                case "saeulen": Saeulen(g, w, bw, bh, quer, sek); break;
+                case "lcd": Lcd(g, w, bw, bh, quer, sek); break;
                 default: Kacheln(g, w, bw, bh, quer, sek); break;
             }
         }
@@ -868,6 +872,213 @@ public static class S1Anzeige
             Text(g, Datum(false), new RectangleF(0, 256, bw, 22), 17, false, NDunkel, SfMitte);
             Text(g, info, new RectangleF(0, 282, bw, 22), 17, false, NDunkel, SfMitte);
         }
+    }
+
+    // Uhr und Datum rechts oben (Querlage, wenn links eine runde Grafik steht)
+    static void KopfRechts(Graphics g, float x, int bw, bool sek)
+    {
+        Zeit(g, Uhr(sek), new RectangleF(x, 2, bw - x - 4, 38), 36, true, Weiss, SfMitte);
+        Text(g, Datum(true), new RectangleF(x, 40, bw - x - 4, 17), 14, false, Grau, SfMitte);
+    }
+
+    // Design 9: Ringe (CPU-Last, CPU-Temperatur und RAM als Ringe ineinander)
+    static void Ringe(Graphics g, AWerte w, int bw, int bh, bool quer, bool sek)
+    {
+        var werte = new List<Tuple<string, string, float, Color>>();
+        werte.Add(Tuple.Create("CPU-Last", K(w.Last, "0", " %"), Anteil(w.Last, 0, 100), Orange));
+        werte.Add(Tuple.Create("CPU-Temp.", K(w.Temp, "0", " °C"), Anteil(w.Temp, 30, 100), Rosa));
+        werte.Add(Tuple.Create("RAM", K(w.RamProzent, "0", " %"), Anteil(w.RamProzent, 0, 100), Lila));
+        RectangleF kreis, liste;
+        if (quer)
+        {
+            kreis = new RectangleF(8, 10, 150, 150);
+            KopfRechts(g, 164, bw, sek);
+            liste = new RectangleF(170, 62, bw - 176, bh - 66);
+        }
+        else
+        {
+            float y = KopfMittig(g, bw, quer, sek);
+            kreis = new RectangleF((bw - 150) / 2f, y + 2, 150, 150);
+            liste = new RectangleF(8, y + 160, bw - 16, bh - y - 163);
+        }
+        const float dicke = 13, abst = 3;
+        for (int i = 0; i < werte.Count; i++)
+        {
+            float e = dicke / 2 + i * (dicke + abst);
+            RectangleF r = Innen(kreis, e, e);
+            Color fa = werte[i].Item4;
+            using (Pen p = new Pen(Color.FromArgb(55, fa), dicke)) g.DrawEllipse(p, r);
+            float a = werte[i].Item3;
+            if (a > 0.005f)
+                using (Pen p = new Pen(Ampel(a, fa), dicke)) { p.StartCap = p.EndCap = LineCap.Round; g.DrawArc(p, r, -90, Math.Max(2, 360 * a)); }
+        }
+        DateTime n = DateTime.Now;
+        Text(g, tage[(int)n.DayOfWeek] + " " + n.Day, new RectangleF(kreis.X + kreis.Width / 2 - 24, kreis.Y + kreis.Height / 2 - 10, 48, 20), 15, false, Grau, SfMitte);
+        var z = Raster(liste, 1, 3, 3);
+        for (int i = 0; i < werte.Count; i++)
+        {
+            RectangleF r = z[i];
+            using (Brush b = new SolidBrush(werte[i].Item4)) g.FillEllipse(b, r.X, r.Y + r.Height / 2 - 5, 10, 10);
+            Text(g, werte[i].Item1, new RectangleF(r.X + 16, r.Y, r.Width * 0.55f, r.Height), 14, false, Grau, SfLinks);
+            Text(g, werte[i].Item2, new RectangleF(r.X + r.Width * 0.4f, r.Y, r.Width * 0.6f, r.Height), 22, true, Weiss, SfRechts);
+        }
+    }
+
+    // Design 10: Nadel (zwei Zeigerinstrumente mit Skala und rotem Bereich)
+    static void Nadel(Graphics g, AWerte w, int bw, int bh, bool quer, bool sek)
+    {
+        KopfMittig(g, bw, quer, sek);
+        string fuss = "RAM " + K(w.RamProzent, "0", " %") + "   SSD " + K(w.SsdBelegt, "0", " %");
+        if (quer)
+        {
+            Zeigerinstrument(g, new PointF(82, 100), 64, "CPU-Last", Anteil(w.Last, 0, 100), K(w.Last, "0", " %"), Orange);
+            Zeigerinstrument(g, new PointF(bw - 82, 100), 64, "CPU-Temp.", Anteil(w.Temp, 30, 100), K(w.Temp, "0", " °C"), Rosa);
+            Text(g, fuss + "   ↓ " + Netz(w.Down), new RectangleF(4, 149, bw - 8, 20), 15, false, Weiss, SfMitte);
+        }
+        else
+        {
+            Zeigerinstrument(g, new PointF(bw / 2f, 136), 74, "CPU-Last", Anteil(w.Last, 0, 100), K(w.Last, "0", " %"), Orange);
+            Zeigerinstrument(g, new PointF(bw / 2f, 246), 60, "CPU-Temp.", Anteil(w.Temp, 30, 100), K(w.Temp, "0", " °C"), Rosa);
+            Text(g, fuss, new RectangleF(4, bh - 24, bw - 8, 22), 15, false, Weiss, SfMitte);
+        }
+    }
+    static void Zeigerinstrument(Graphics g, PointF c, float r, string titel, float anteil, string wert, Color farbe)
+    {
+        RectangleF bogen = new RectangleF(c.X - r + 4, c.Y - r + 4, 2 * r - 8, 2 * r - 8);
+        using (Pen p = new Pen(Spur, 7)) g.DrawArc(p, bogen, 180, 180);
+        using (Pen p = new Pen(Color.FromArgb(170, Rot), 7)) g.DrawArc(p, bogen, 342, 18);
+        if (anteil > 0.005f) using (Pen p = new Pen(Color.FromArgb(150, farbe), 7)) g.DrawArc(p, bogen, 180, 180 * Math.Min(anteil, 0.9f));
+        for (int i = 0; i <= 10; i++)
+        {
+            double a = Math.PI + i * Math.PI / 10;
+            bool gross = i % 5 == 0;
+            float r1 = r - 12, r2 = r - (gross ? 24 : 18);
+            using (Pen p = new Pen(gross ? Weiss : Grau, gross ? 2.5f : 1.5f))
+                g.DrawLine(p, c.X + (float)Math.Cos(a) * r1, c.Y + (float)Math.Sin(a) * r1, c.X + (float)Math.Cos(a) * r2, c.Y + (float)Math.Sin(a) * r2);
+        }
+        double na = Math.PI + anteil * Math.PI;
+        using (Pen p = new Pen(Weiss, 3.5f)) { p.StartCap = p.EndCap = LineCap.Round; g.DrawLine(p, c.X, c.Y, c.X + (float)Math.Cos(na) * (r - 16), c.Y + (float)Math.Sin(na) * (r - 16)); }
+        using (Brush b = new SolidBrush(farbe)) g.FillEllipse(b, c.X - 6, c.Y - 6, 12, 12);
+        Text(g, wert, new RectangleF(c.X - r, c.Y + 6, 2 * r, 27), 28, true, Ampel(anteil, Weiss), SfMitte);
+        Text(g, titel, new RectangleF(c.X - r, c.Y + 33, 2 * r, 15), 13, false, Grau, SfMitte);
+    }
+
+    // Design 11: Saeulen (Pegelanzeige aus Segmenten, oben orange und rot)
+    static void Saeulen(Graphics g, AWerte w, int bw, int bh, bool quer, bool sek)
+    {
+        var s = new List<Tuple<string, string, float, Color>>();
+        s.Add(Tuple.Create("CPU", K(w.Last, "0", "%"), Anteil(w.Last, 0, 100), Orange));
+        s.Add(Tuple.Create("Temp", K(w.Temp, "0", "°"), Anteil(w.Temp, 30, 100), Rosa));
+        if (quer)
+        {
+            s.Add(Tuple.Create("GHz", K(w.Takt / 1000, "0.0", ""), Anteil(w.Takt, 0, 3600), Gelb));
+            s.Add(Tuple.Create("GPU", K(w.GpuLast, "0", "%"), Anteil(w.GpuLast, 0, 100), Blau));
+        }
+        s.Add(Tuple.Create("RAM", K(w.RamProzent, "0", "%"), Anteil(w.RamProzent, 0, 100), Lila));
+        s.Add(Tuple.Create("SSD", K(w.SsdBelegt, "0", "%"), Anteil(w.SsdBelegt, 0, 100), Tuerkis));
+        float y = KopfMittig(g, bw, quer, sek);
+        const float wertH = 22, titelH = 17;
+        float fussH = quer ? 0 : 26;
+        var sp = Raster(new RectangleF(8, y + 2, bw - 16, bh - y - 4 - fussH), s.Count, 1, quer ? 10 : 8);
+        for (int i = 0; i < s.Count; i++)
+        {
+            RectangleF c = sp[i];
+            Text(g, s[i].Item2, new RectangleF(c.X - 5, c.Y, c.Width + 10, wertH), 19, true, Weiss, SfMitte);
+            RectangleF saeule = new RectangleF(c.X + 2, c.Y + wertH + 3, c.Width - 4, c.Height - wertH - titelH - 6);
+            int n = (int)((saeule.Height + 2) / 8);
+            int an = (int)Math.Round(s[i].Item3 * n);
+            float sh = (saeule.Height - (n - 1) * 2) / n;
+            for (int k = 0; k < n; k++)
+            {
+                float pos = (k + 1f) / n;
+                Color fa = k < an ? (pos > 0.9f ? Rot : pos > 0.75f ? Orange : s[i].Item4) : Spur;
+                using (Brush b = new SolidBrush(fa)) g.FillRectangle(b, saeule.X, saeule.Bottom - (k + 1) * sh - k * 2, saeule.Width, sh);
+            }
+            Text(g, s[i].Item1, new RectangleF(c.X - 5, c.Bottom - titelH, c.Width + 10, titelH), 13, false, Grau, SfMitte);
+        }
+        if (!quer) Text(g, "↓ " + Netz(w.Down) + "   ↑ " + Netz(w.Up), new RectangleF(4, bh - 24, bw - 8, 22), 15, true, Weiss, SfMitte);
+    }
+
+    // Design 12: LCD (Ziffern aus sieben Balken in Bernstein, ausgeschaltete Balken ganz schwach sichtbar)
+    static Color LcdAn = Color.FromArgb(255, 176, 40), LcdAus = Color.FromArgb(24, 17, 5), LcdText = Color.FromArgb(214, 150, 50);
+    static readonly string[] SegMuster = { "abcdef", "bc", "abdeg", "abcdg", "bcfg", "acdfg", "acdefg", "abc", "abcdefg", "abcdfg" };
+    static void Lcd(Graphics g, AWerte w, int bw, int bh, bool quer, bool sek)
+    {
+        DateTime n = DateTime.Now;
+        var werte = new List<Tuple<string, string, bool>>();
+        werte.Add(Tuple.Create("CPU °C", Seg(w.Temp, "0"), w.Temp.HasValue && w.Temp.Value >= 85));
+        werte.Add(Tuple.Create("Last %", Seg(w.Last, "0"), false));
+        werte.Add(Tuple.Create("RAM %", Seg(w.RamProzent, "0"), w.RamProzent.HasValue && w.RamProzent.Value >= 90));
+        werte.Add(Tuple.Create("SSD %", Seg(w.SsdBelegt, "0"), w.SsdBelegt.HasValue && w.SsdBelegt.Value >= 90));
+        if (quer)
+        {
+            Seg7(g, n.ToString("HH:mm"), new RectangleF(20, 8, bw - 40, 68), LcdAn, LcdAus, StringAlignment.Center);
+            Text(g, Datum(true), new RectangleF(0, 80, bw, 18), 15, false, LcdText, SfMitte);
+            var r = Raster(new RectangleF(6, 104, bw - 12, bh - 107), 4, 1, 8);
+            for (int i = 0; i < 4; i++)
+            {
+                Text(g, werte[i].Item1, new RectangleF(r[i].X, r[i].Y, r[i].Width, 16), 13, false, LcdText, SfMitte);
+                Seg7(g, werte[i].Item2, new RectangleF(r[i].X + 4, r[i].Y + 20, r[i].Width - 8, r[i].Height - 22), werte[i].Item3 ? Rot : LcdAn, LcdAus, StringAlignment.Center);
+            }
+        }
+        else
+        {
+            Seg7(g, n.ToString("HH:mm"), new RectangleF(6, 10, bw - 12, 58), LcdAn, LcdAus, StringAlignment.Center);
+            Text(g, Datum(true), new RectangleF(0, 72, bw, 18), 15, false, LcdText, SfMitte);
+            werte.Add(Tuple.Create("Watt", Seg(w.Watt, "0.0"), false));
+            var r = Raster(new RectangleF(8, 100, bw - 16, bh - 104), 1, werte.Count, 6);
+            for (int i = 0; i < werte.Count; i++)
+            {
+                using (Pen p = new Pen(LcdAus, 1)) g.DrawLine(p, r[i].X, r[i].Y - 3, r[i].Right, r[i].Y - 3);
+                Text(g, werte[i].Item1, new RectangleF(r[i].X, r[i].Y, 66, r[i].Height), 15, false, LcdText, SfLinks);
+                Seg7(g, werte[i].Item2, new RectangleF(r[i].X + 70, r[i].Y + 3, r[i].Width - 70, r[i].Height - 6), werte[i].Item3 ? Rot : LcdAn, LcdAus, StringAlignment.Far);
+            }
+        }
+    }
+    static string Seg(float? v, string fmt) { return v.HasValue ? v.Value.ToString(fmt, de) : "--"; }
+    static float SegBreite(char c, float h) { return c == ':' ? h * 0.22f : (c == ',' || c == '.') ? h * 0.14f : h * 0.52f; }
+    // Zeichenkette aus Siebensegment-Ziffern; jede Ziffer hat dieselbe Breite, die Zeile springt also nicht
+    static void Seg7(Graphics g, string s, RectangleF r, Color an, Color aus, StringAlignment ausr)
+    {
+        float h = r.Height, luecke = 0, gesamt = 0;
+        while (true)
+        {
+            luecke = h * 0.1f; gesamt = -luecke;
+            foreach (char c in s) gesamt += SegBreite(c, h) + luecke;
+            if (gesamt <= r.Width || h < 8) break;
+            h -= 1;
+        }
+        float x = ausr == StringAlignment.Center ? r.X + (r.Width - gesamt) / 2 : ausr == StringAlignment.Far ? r.Right - gesamt : r.X;
+        float y = r.Y + (r.Height - h) / 2, dd = h * 0.11f;
+        using (Brush b = new SolidBrush(an))
+            foreach (char c in s)
+            {
+                float zb = SegBreite(c, h);
+                if (c == ':') { g.FillEllipse(b, x + (zb - dd) / 2, y + h * 0.3f - dd / 2, dd, dd); g.FillEllipse(b, x + (zb - dd) / 2, y + h * 0.7f - dd / 2, dd, dd); }
+                else if (c == ',' || c == '.') g.FillEllipse(b, x + (zb - dd) / 2, y + h - dd, dd, dd);
+                else Ziffer(g, c, new RectangleF(x, y, zb, h), an, aus);
+                x += zb + luecke;
+            }
+    }
+    static void Ziffer(Graphics g, char c, RectangleF r, Color an, Color aus)
+    {
+        string m = c >= '0' && c <= '9' ? SegMuster[c - '0'] : c == '-' ? "g" : "";
+        float t = r.Width * 0.2f, k = t * 0.2f;
+        float L = r.X + t / 2, R = r.Right - t / 2, T = r.Y + t / 2, M = r.Y + r.Height / 2, U = r.Bottom - t / 2;
+        var seg = new Dictionary<char, PointF[]>();
+        seg['a'] = Hor(L + k, R - k, T, t); seg['g'] = Hor(L + k, R - k, M, t); seg['d'] = Hor(L + k, R - k, U, t);
+        seg['f'] = Ver(L, T + k, M - k, t); seg['b'] = Ver(R, T + k, M - k, t);
+        seg['e'] = Ver(L, M + k, U - k, t); seg['c'] = Ver(R, M + k, U - k, t);
+        using (Brush ba = new SolidBrush(an)) using (Brush bo = new SolidBrush(aus))
+            foreach (var kv in seg) g.FillPolygon(m.IndexOf(kv.Key) >= 0 ? ba : bo, kv.Value);
+    }
+    static PointF[] Hor(float x1, float x2, float y, float t)
+    {
+        return new[] { new PointF(x1, y), new PointF(x1 + t / 2, y - t / 2), new PointF(x2 - t / 2, y - t / 2), new PointF(x2, y), new PointF(x2 - t / 2, y + t / 2), new PointF(x1 + t / 2, y + t / 2) };
+    }
+    static PointF[] Ver(float x, float y1, float y2, float t)
+    {
+        return new[] { new PointF(x, y1), new PointF(x + t / 2, y1 + t / 2), new PointF(x + t / 2, y2 - t / 2), new PointF(x, y2), new PointF(x - t / 2, y2 - t / 2), new PointF(x - t / 2, y1 + t / 2) };
     }
 
     // ---------- Umwandlung in den Speicher des Displays ----------

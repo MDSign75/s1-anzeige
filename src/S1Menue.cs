@@ -21,7 +21,8 @@ static partial class S1Menue
 
     static readonly string[][] Designs = {
         new[] { "kacheln", "Kacheln" }, new[] { "tacho", "Tacho" }, new[] { "balken", "Balken" }, new[] { "verlauf", "Verlauf" },
-        new[] { "uhr", "Großuhr" }, new[] { "analog", "Analog" }, new[] { "terminal", "Terminal" }, new[] { "nacht", "Nacht" } };
+        new[] { "uhr", "Großuhr" }, new[] { "analog", "Analog" }, new[] { "terminal", "Terminal" }, new[] { "nacht", "Nacht" },
+        new[] { "ringe", "Ringe" }, new[] { "nadel", "Nadel" }, new[] { "saeulen", "Säulen" }, new[] { "lcd", "LCD" } };
     static readonly string[][] DesignsHoch = new string[0][];   // Designs, die es nur hochkant gibt (hier keine)
     static readonly string[][] Drehungen = {
         new[] { "0", "Hochkant" }, new[] { "180", "Hochkant, auf dem Kopf" }, new[] { "90", "Quer (90°)" }, new[] { "270", "Quer (270°)" } };
