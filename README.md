@@ -14,11 +14,15 @@ It replaces the display software that comes with the S1 and does not need the Wi
 |---|---|---|---|
 | ![Big clock](screenshots/muster-uhr-hoch.png) | ![Analog](screenshots/muster-analog-hoch.png) | ![Terminal](screenshots/muster-terminal-hoch.png) | ![Night](screenshots/muster-nacht-hoch.png) |
 
+| Rings | Needle | Columns | LCD |
+|---|---|---|---|
+| ![Rings](screenshots/muster-ringe-hoch.png) | ![Needle](screenshots/muster-nadel-hoch.png) | ![Columns](screenshots/muster-saeulen-hoch.png) | ![LCD](screenshots/muster-lcd-hoch.png) |
+
 Every design also has a landscape layout (see the `screenshots` folder).
 
 ## Features
 
-- Eight designs: tiles, gauges, bars, history graphs of the last 5 minutes, big clock, analog clock, green terminal text, dim red night clock. Optional automatic change every few minutes, through all designs or a selection.
+- Twelve designs: tiles, gauges, bars, history graphs of the last 5 minutes, big clock, analog clock, green terminal text, dim red night clock, three nested rings, needle gauges, segment columns and LCD-style digits. Optional automatic change every few minutes, through all designs or a selection.
 - Rotation in 90 degree steps for every way the S1 can stand.
 - Tray icon next to the Windows clock: a click opens a quick menu for design, rotation, brightness and night mode, a double click opens a settings window with preview pictures of all designs.
 - Brightness 10 to 100 % (the program draws darker colors, the display has no brightness control of its own). Night mode dims the screen or switches to the red night clock during set hours.
@@ -71,7 +75,7 @@ Everything the window sets is stored in `s1-anzeige.ini` and can be edited there
 
 | Key | Values | Default |
 |---|---|---|
-| `design` | `kacheln` (tiles), `tacho` (gauges), `balken` (bars), `verlauf` (history), `uhr` (big clock), `analog`, `terminal`, `nacht` (night), `wechsel` (rotate through the designs in `wechselliste`) | `kacheln` |
+| `design` | `kacheln` (tiles), `tacho` (gauges), `balken` (bars), `verlauf` (history), `uhr` (big clock), `analog`, `terminal`, `nacht` (night), `ringe` (rings), `nadel` (needle gauges), `saeulen` (columns), `lcd`, `wechsel` (rotate through the designs in `wechselliste`) | `kacheln` |
 | `wechselminuten` | minutes per design when `design=wechsel` | `5` |
 | `wechselliste` | designs used by `design=wechsel`, comma separated (e.g. `kacheln,tacho,uhr`), or `alle`. The quick menu and the settings window set it with checkboxes | `alle` |
 | `drehung` | `0`, `180` portrait; `90`, `270` landscape | `0` |

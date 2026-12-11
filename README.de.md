@@ -14,11 +14,15 @@ Die mitgelieferte Display-Software des S1 wird damit überflüssig, der Treiber 
 |---|---|---|---|
 | ![Großuhr](screenshots/muster-uhr-hoch.png) | ![Analog](screenshots/muster-analog-hoch.png) | ![Terminal](screenshots/muster-terminal-hoch.png) | ![Nacht](screenshots/muster-nacht-hoch.png) |
 
+| Ringe | Nadel | Säulen | LCD |
+|---|---|---|---|
+| ![Ringe](screenshots/muster-ringe-hoch.png) | ![Nadel](screenshots/muster-nadel-hoch.png) | ![Säulen](screenshots/muster-saeulen-hoch.png) | ![LCD](screenshots/muster-lcd-hoch.png) |
+
 Jedes Design gibt es auch quer (siehe Ordner `screenshots`).
 
 ## Was es kann
 
-- Acht Designs: Kacheln, Tacho, Balken, Kurven der letzten 5 Minuten, Großuhr, Analoguhr, grüne Terminal-Schrift und eine gedämpft rote Nachtuhr. Auf Wunsch wechseln sie sich alle paar Minuten ab, auch nur eine Auswahl davon.
+- Zwölf Designs: Kacheln, Tacho, Balken, Kurven der letzten 5 Minuten, Großuhr, Analoguhr, grüne Terminal-Schrift, eine gedämpft rote Nachtuhr, drei Ringe ineinander, Zeigerinstrumente, Pegelsäulen und Ziffern im LCD-Stil. Auf Wunsch wechseln sie sich alle paar Minuten ab, auch nur eine Auswahl davon.
 - Drehung in 90-Grad-Schritten, je nachdem, wie der S1 steht.
 - Symbol unten rechts neben der Windows-Uhr: Ein Klick öffnet ein Schnellmenü für Design, Ausrichtung, Helligkeit und Nachtmodus, ein Doppelklick ein Einstellungsfenster mit Vorschaubildern aller Designs.
 - Helligkeit 10 bis 100 % (das Programm zeichnet die Farben dunkler, das Display hat keine eigene Regelung). Der Nachtmodus dimmt im eingestellten Zeitraum oder zeigt die rote Nachtuhr.
@@ -69,7 +73,7 @@ Alles, was das Fenster einstellt, steht auch in `s1-anzeige.ini` und lässt sich
 
 | Eintrag | Werte | Standard |
 |---|---|---|
-| `design` | `kacheln`, `tacho`, `balken`, `verlauf`, `uhr`, `analog`, `terminal`, `nacht`, `wechsel` (die Designs aus `wechselliste` im Wechsel) | `kacheln` |
+| `design` | `kacheln`, `tacho`, `balken`, `verlauf`, `uhr`, `analog`, `terminal`, `nacht`, `ringe`, `nadel`, `saeulen`, `lcd`, `wechsel` (die Designs aus `wechselliste` im Wechsel) | `kacheln` |
 | `wechselminuten` | Minuten je Design bei `design=wechsel` | `5` |
 | `wechselliste` | Designs für `design=wechsel`, mit Komma getrennt (z. B. `kacheln,tacho,uhr`), oder `alle`. Schnellmenü und Einstellungsfenster setzen sie per Haken | `alle` |
 | `drehung` | `0`, `180` hochkant; `90`, `270` quer | `0` |

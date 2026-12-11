@@ -1,5 +1,15 @@
 # Changelog / Änderungen
 
+## 1.3.0 (2026-12-11)
+
+- Four new designs, each in portrait and landscape: 9 Ringe (CPU load, CPU temperature and RAM as three nested rings), 10 Nadel (two needle gauges with scale and red zone), 11 Säulen (segment level columns that turn orange and red at the top), 12 LCD (amber seven-segment digits). Twelve designs fill the settings window in full rows.
+- New switch files `Design 9` to `Design 12` in the `Umschalten` folder. Existing settings stay as they are; with `wechselliste=alle` the new designs join the rotation.
+
+---
+
+- Vier neue Designs, jeweils hochkant und quer: 9 Ringe (CPU-Last, CPU-Temperatur und RAM als drei Ringe ineinander), 10 Nadel (zwei Zeigerinstrumente mit Skala und rotem Bereich), 11 Säulen (Pegel aus Segmenten, oben orange und rot), 12 LCD (Siebensegment-Ziffern in Bernstein). Mit zwölf Designs ist das Einstellungsfenster in vollen Reihen gefüllt.
+- Neue Dateien `Design 9` bis `Design 12` im Ordner `Umschalten`. Vorhandene Einstellungen bleiben, wie sie sind; bei `wechselliste=alle` kommen die neuen Designs mit in den Wechsel.
+
 ## 1.2.0 (2026-12-11)
 
 - Choose which designs take part in the rotation: tray menu, Design, "Welche im Wechsel", one checkbox per design. The submenu stays open while ticking, at least one design stays selected. Stored as `wechselliste` in `s1-anzeige.ini` (`alle` = all designs, the behaviour up to 1.1).
