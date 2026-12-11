@@ -13,7 +13,10 @@ Werte in Rot oder Orange, wenn es eng wird (zum Beispiel CPU ab 85 °C, RAM oder
 
 Menü in der Taskleiste
 Unten rechts neben der Uhr sitzt ein kleines Display-Symbol (eventuell hinter dem Pfeil ^).
-Klick darauf öffnet das Menü: Design, Ausrichtung, Helligkeit und Nachtmodus.
+Klick darauf öffnet das Schnellmenü: Design, Ausrichtung, Helligkeit und Nachtmodus.
+Doppelklick (oder "Einstellungen öffnen" oben im Menü) öffnet das Einstellungsfenster:
+Vorschaubilder aller Designs zum Anklicken, Haken für den Wechsel, dazu Ausrichtung,
+Helligkeit, Nachtmodus und Übertragung. Jede Änderung gilt nach etwa einer Sekunde.
 Nachtmodus: im eingestellten Zeitraum (zum Beispiel 22 bis 7 Uhr) wird die Anzeige dunkler
 oder zeigt die rote Uhr. Das Menü bietet einige Zeiträume an. Eigene Zeiten stehen in
 s1-anzeige.ini, auf die Minute genau, zum Beispiel nachtvon=20:30 und nachtbis=6.
@@ -23,9 +26,15 @@ das Display selbst hat keine eigene Helligkeitsregelung.
 "Symbol ausblenden" schließt nur das Menü, die Anzeige läuft weiter. Nach der nächsten
 Anmeldung ist das Symbol wieder da.
 
+Wechsel nach eigener Auswahl
+Im Menü unter Design: "Im Wechsel" schaltet den Wechsel ein. Unter "Welche im Wechsel"
+hakst du an, welche Designs drankommen. Das Untermenü bleibt beim Anhaken offen,
+ein Design muss mindestens angehakt bleiben. Gespeichert wird das in s1-anzeige.ini als
+wechselliste=kacheln,tacho,uhr (oder wechselliste=alle).
+
 Umschalten ohne Menü (wirkt nach etwa einer Sekunde, ohne Neustart)
 Im Ordner Umschalten die passende Datei doppelklicken:
-- Design 1 bis 8, oder "Design wechselt alle 5 Minuten" (alle acht der Reihe nach)
+- Design 1 bis 8, oder "Design wechselt alle 5 Minuten" (die angehakten Designs der Reihe nach)
 - Drehung 0 / 90 / 180 / 270, je nachdem, wie der S1 steht. 90 und 270 sind die beiden Querlagen.
 Alles steht auch in s1-anzeige.ini und lässt sich dort mit dem Editor ändern.
 
@@ -42,7 +51,8 @@ Die eigene s1-anzeige.ini bleibt dabei erhalten.
 
 Wenn etwas nicht stimmt
 - In s1-anzeige.log steht, was das Programm gemacht hat.
-- Bleiben nach Änderungen Reste stehen: in s1-anzeige.ini streifen=4 einstellen (kleinere Pakete).
+- Bleiben nach Änderungen Reste stehen: in s1-anzeige.ini streifen=6 oder 4 einstellen (kleinere Pakete,
+  das Bild baut sich dann aber langsamer auf).
 - Sieht das Bild zerhackt aus: in s1-anzeige.ini teilbild=aus einstellen.
 
 Wieder abschalten
