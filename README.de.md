@@ -40,6 +40,8 @@ Jedes Design gibt es auch quer (siehe Ordner `screenshots`).
 2. `einrichten.cmd` doppelklicken und die Frage nach Administratorrechten bestätigen. Die Anzeige startet sofort und künftig bei jedem Hochfahren, das Menü-Symbol bei jeder Anmeldung.
 3. Abschalten: `entfernen.cmd` doppelklicken. Die Dateien bleiben im Ordner.
 
+Wer den Download prüfen will: Zu jedem Release gehört die Datei `SHA256SUMS.txt`. In PowerShell muss `Get-FileHash S1-Anzeige.zip` denselben Wert zeigen wie diese Datei. Ein anderer Wert heißt, die Datei wurde verändert oder ist beschädigt.
+
 ## Einstellungen (`s1-anzeige.ini`)
 
 | Eintrag | Werte | Standard |
@@ -48,6 +50,7 @@ Jedes Design gibt es auch quer (siehe Ordner `screenshots`).
 | `wechselminuten` | Minuten je Design bei `design=wechsel` | `5` |
 | `drehung` | `0`, `180` hochkant; `90`, `270` quer | `0` |
 | `teilbild` | `an` schickt nur geänderte Stellen, `aus` immer das ganze Bild (langsam, Uhr nur mit Minuten) | `an` |
+| `streifen` | Breite der Streifen bei `teilbild=an` in Pixeln, 4 bis 12. 6 hält jedes Paket unter 1024 Pixeln, 12 war die Einstellung bis Version 1.0 | `6` |
 | `messintervall` | Sekunden zwischen zwei Messungen, 1 bis 60 | `2` |
 | `helligkeit` | Helligkeit in Prozent, 10 bis 100 | `100` |
 | `nachtmodus` | `aus`, `dimmen` (nachts dunkler), `design` (nachts rote Uhr) | `aus` |
@@ -72,7 +75,7 @@ Gebaut wird mit dem C#-Compiler, der in Windows steckt (.NET Framework 4.x). Vis
 
 ## So funktioniert das Display
 
-Das Display ist ein USB-HID-Gerät (VID 04D9, PID FD01, Schnittstelle 1) mit einem Bildspeicher von 320 × 170 Pixeln in RGB565. Ein ganzes Bild dauert etwa 2,2 Sekunden. Darum schickt das Programm nach dem ersten Bild nur die geänderten Stellen, in Streifen von bis zu 12 × 170 Pixeln, die zur Lage des Bildes passen. Zusätzlich wird jede Sekunde ein weiterer Streifen aufgefrischt, falls das Display ein Paket verpasst hat. Jede Sekunde erwartet das Display ein Lebenszeichen mit der Uhrzeit.
+Das Display ist ein USB-HID-Gerät (VID 04D9, PID FD01, Schnittstelle 1) mit einem Bildspeicher von 320 × 170 Pixeln in RGB565. Ein ganzes Bild dauert etwa 2,2 Sekunden. Darum schickt das Programm nach dem ersten Bild nur die geänderten Stellen, in Streifen von 6 × 170 Pixeln (hochkant) oder 160 × 6 Pixeln (quer), die zur Lage des Bildes passen. Ein Paket fasst gut 2000 Pixel. Laut [M-Lietz/acemagic-s1-display](https://github.com/M-Lietz/acemagic-s1-display) quittiert die Firmware fast volle Pakete aber gelegentlich mit Fehlern und läuft mit höchstens 1024 Pixeln stabil. Darum bleibt die S1-Anzeige seit Version 1.1 unter dieser Grenze. Zusätzlich wird jede Sekunde ein weiterer Streifen aufgefrischt, falls das Display ein Paket verpasst hat. Jede Sekunde erwartet das Display ein Lebenszeichen mit der Uhrzeit.
 
 Die Beschreibung der Ansteuerung stammt von [tjaworski/AceMagic-S1-LED-TFT-Linux](https://github.com/tjaworski/AceMagic-S1-LED-TFT-Linux). Dieses Programm ist eine eigene Umsetzung für Windows und enthält keinen Code aus jenem Projekt.
 
@@ -82,4 +85,6 @@ Bekannte Grenze: Die Lüfterdrehzahl des S1 gibt es nicht. LibreHardwareMonitor 
 
 Der Code in diesem Projekt steht unter der MIT-Lizenz, siehe `LICENSE`. Die mitgelieferten Bibliotheken behalten ihre eigenen Lizenzen, siehe `THIRD-PARTY-NOTICES.md`.
 
-Dieses Projekt hat keine Verbindung zu ACEMAGIC.
+Die S1-Anzeige ist ein inoffizielles Community-Projekt. Es hat keine Verbindung zu ACEMAGIC und wird vom Hersteller weder unterstützt noch empfohlen. ACEMAGIC und zugehörige Namen sind Marken ihrer Inhaber und stehen hier nur, um die unterstützte Hardware zu benennen.
+
+Sicherheitslücken bitte vertraulich melden, siehe `SECURITY.md`. Die Änderungen zwischen den Versionen stehen in `CHANGELOG.md`.

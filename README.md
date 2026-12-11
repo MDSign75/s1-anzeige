@@ -40,6 +40,8 @@ Every design also has a landscape layout (see the `screenshots` folder).
 2. Double-click `einrichten.cmd` and confirm the administrator prompt. The display starts right away and on every boot. The tray menu starts at every logon.
 3. To remove: double-click `entfernen.cmd`. The files stay in the folder.
 
+Optional check of the download: every release has a file `SHA256SUMS.txt`. In PowerShell, `Get-FileHash S1-Anzeige.zip` must show the same value as that file. A different value means the file was changed or damaged.
+
 The file names and messages are in German. `ANLEITUNG.txt` explains everything in German.
 
 ## Settings (`s1-anzeige.ini`)
@@ -50,6 +52,7 @@ The file names and messages are in German. `ANLEITUNG.txt` explains everything i
 | `wechselminuten` | minutes per design when `design=wechsel` | `5` |
 | `drehung` | `0`, `180` portrait; `90`, `270` landscape | `0` |
 | `teilbild` | `an` sends only changed blocks, `aus` always sends the full frame (slow, clock shows minutes only) | `an` |
+| `streifen` | strip width in pixels for `teilbild=an`, 4 to 12. 6 keeps every packet below 1024 pixels, 12 was the setting up to version 1.0 | `6` |
 | `messintervall` | seconds between sensor readings, 1 to 60 | `2` |
 | `helligkeit` | brightness in percent, 10 to 100 | `100` |
 | `nachtmodus` | `aus` (off), `dimmen` (dim at night), `design` (night clock at night) | `aus` |
@@ -74,7 +77,7 @@ The build uses the C# compiler that ships with Windows (.NET Framework 4.x). No 
 
 ## How the display works
 
-The display is a USB HID device (VID 04D9, PID FD01, interface 1) with a 320 × 170 RGB565 frame buffer. A full frame takes about 2.2 seconds, so after the first frame the program sends only the changed parts, in strips of up to 12 × 170 pixels that follow the screen orientation. One more strip is refreshed every second in case the display missed a packet. The display expects a heartbeat with the current time every second.
+The display is a USB HID device (VID 04D9, PID FD01, interface 1) with a 320 × 170 RGB565 frame buffer. A full frame takes about 2.2 seconds, so after the first frame the program sends only the changed parts, in strips of 6 × 170 pixels (portrait) or 160 × 6 pixels (landscape) that follow the screen orientation. A packet holds about 2000 pixels, but according to [M-Lietz/acemagic-s1-display](https://github.com/M-Lietz/acemagic-s1-display) the firmware sometimes rejects nearly full packets and works reliably with at most 1024 pixels, so S1-Anzeige stays below that limit since version 1.1. One more strip is refreshed every second in case the display missed a packet. The display expects a heartbeat with the current time every second.
 
 The protocol description comes from [tjaworski/AceMagic-S1-LED-TFT-Linux](https://github.com/tjaworski/AceMagic-S1-LED-TFT-Linux). This program is a separate implementation for Windows and contains no code from that project.
 
@@ -84,4 +87,6 @@ Known limit: the fan speed of the S1 is not available. LibreHardwareMonitor find
 
 The code in this repository is under the MIT license, see `LICENSE`. The bundled libraries keep their own licenses, see `THIRD-PARTY-NOTICES.md`.
 
-This project is not affiliated with ACEMAGIC.
+S1-Anzeige is an unofficial community project. It is not affiliated with, endorsed or supported by ACEMAGIC. ACEMAGIC and related names are trademarks of their respective owners and are used here only to name the supported hardware.
+
+Security issues: please report them privately, see `SECURITY.md`. Changes between versions are listed in `CHANGELOG.md`.
