@@ -36,6 +36,7 @@ public static class S1Anzeige
 
     // Einstellungen
     static bool teilbild = true;
+    internal static int streifen = 6;            // Streifenbreite beim Teilbild; 6 x 170 = 1020 Pixel je Paket
     static int messintervall = 2, drehung = 0, wechselminuten = 5, helligkeit = 100, nachtvon = 22 * 60, nachtbis = 7 * 60, nachthelligkeit = 30;   // Nachtzeiten in Minuten ab Mitternacht
     static string nachtmodus = "aus";   // aus | dimmen | design
     static string design = "kacheln";
@@ -101,6 +102,9 @@ public static class S1Anzeige
                     "# teilbild=an   schickt nur geaenderte Stellen (schnell, Uhr laeuft sekundengenau)\r\n" +
                     "# teilbild=aus  schickt immer das ganze Bild (langsam, Uhr nur minutengenau)\r\n" +
                     "teilbild=an\r\n" +
+                    "# Breite der Streifen beim Teilbild in Pixeln (4 bis 12). 6 haelt jedes Paket unter 1024 Pixeln,\r\n" +
+                    "# 12 war die Einstellung bis Version 1.0 (fast volle Pakete).\r\n" +
+                    "streifen=6\r\n" +
                     "#\r\n" +
                     "# Sekunden zwischen neuen Messwerten (1 bis 60)\r\n" +
                     "messintervall=2\r\n" +
@@ -128,6 +132,7 @@ public static class S1Anzeige
                 int n;
                 if (k == "teilbild") teilbild = v != "aus";
                 if (k == "messintervall" && int.TryParse(v, out n)) messintervall = Math.Max(1, Math.Min(60, n));
+                if (k == "streifen" && int.TryParse(v, out n)) streifen = Math.Max(4, Math.Min(12, n));
                 if (k == "drehung" && int.TryParse(v, out n) && (n == 0 || n == 90 || n == 180 || n == 270)) drehung = n;
                 if (k == "wechselminuten" && int.TryParse(v, out n)) wechselminuten = Math.Max(1, Math.Min(1440, n));
                 if (k == "design" && (Designs.Contains(v) || v == "wechsel")) design = v;
@@ -137,7 +142,7 @@ public static class S1Anzeige
                 if (k == "nachtbis" && UhrzeitLesen(v, out n)) nachtbis = n;
                 if (k == "nachtmodus" && (v == "aus" || v == "dimmen" || v == "design")) nachtmodus = v;
             }
-            Log((start ? "Start. " : "Einstellungen geaendert. ") + "Design: " + design + ", Drehung: " + drehung + ", Teilbild: " + (teilbild ? "an" : "aus") + ", Messintervall: " + messintervall + " s, Helligkeit: " + helligkeit + " %, Nachtmodus: " + nachtmodus + " (" + UhrzeitText(nachtvon) + " bis " + UhrzeitText(nachtbis) + " Uhr, " + nachthelligkeit + " %)");
+            Log((start ? "Start. " : "Einstellungen geaendert. ") + "Design: " + design + ", Drehung: " + drehung + ", Teilbild: " + (teilbild ? "an, Streifen " + streifen + " px" : "aus") + ", Messintervall: " + messintervall + " s, Helligkeit: " + helligkeit + " %, Nachtmodus: " + nachtmodus + " (" + UhrzeitText(nachtvon) + " bis " + UhrzeitText(nachtbis) + " Uhr, " + nachthelligkeit + " %)");
         }
         catch (Exception ex) { Log("Einstellungen nicht lesbar: " + ex.Message); }
     }
@@ -927,18 +932,26 @@ public static class S1Anzeige
     }
 
     // Nur geaenderte Stellen schicken, in Streifen, die zur Lage des Bildes passen:
-    // hochkant 12 x bis 170 Pixel (im Speicher senkrecht), quer bis 160 x 12 Pixel (waagrecht).
-    // Ein Balken, eine Zeile oder ein Zeiger passt so meist in ein einziges Paket und springt nicht stueckweise.
+    // hochkant 'streifen' x bis 170 Pixel (im Speicher senkrecht), quer bis 160 x 'streifen' Pixel (waagrecht).
+    // Ein Balken, eine Zeile oder ein Zeiger passt so meist in wenige Pakete und springt nicht stueckweise.
+    // Standard 6: hoechstens 1020 Pixel je Paket. Das Paket fasst gut 2000 Pixel, die Firmware quittiert
+    // fast volle Pakete aber gelegentlich mit Fehlern (beobachtet im Projekt M-Lietz/acemagic-s1-display).
     // Dazu wird jede Sekunde ein weiterer Streifen aufgefrischt, falls das Display einmal ein Paket verschluckt hat.
     static int auffrischen = 0;
     static void Streifen(HidStream s, byte[] alt, byte[] neu, bool quer)
     {
+        foreach (int[] r in StreifenListe(alt, neu, quer)) Rechteck(s, neu, r[0], r[1], r[2], r[3]);
+    }
+    // Liefert die zu sendenden Rechtecke als { x, y, Breite, Hoehe } im Speicher des Displays.
+    internal static List<int[]> StreifenListe(byte[] alt, byte[] neu, bool quer)
+    {
         var liste = new List<int[]>();
+        int sb = streifen;
         if (!quer)
         {
-            for (int x0 = 0; x0 < B; x0 += 12)
+            for (int x0 = 0; x0 < B; x0 += sb)
             {
-                int w = Math.Min(12, B - x0), ymin = -1, ymax = -1;
+                int w = Math.Min(sb, B - x0), ymin = -1, ymax = -1;
                 for (int y = 0; y < H; y++)
                 {
                     int st = (y * B + x0) * 2;
@@ -946,14 +959,14 @@ public static class S1Anzeige
                 }
                 if (ymin >= 0) liste.Add(new[] { x0, ymin, w, ymax - ymin + 1 });
             }
-            int n = (B + 11) / 12, k = auffrischen++ % n, kx = k * 12;
-            if (!liste.Any(r => r[0] == kx)) liste.Add(new[] { kx, 0, Math.Min(12, B - kx), H });
+            int n = (B + sb - 1) / sb, k = auffrischen++ % n, kx = k * sb;
+            if (!liste.Any(r => r[0] == kx)) liste.Add(new[] { kx, 0, Math.Min(sb, B - kx), H });
         }
         else
         {
-            for (int y0 = 0; y0 < H; y0 += 12)
+            for (int y0 = 0; y0 < H; y0 += sb)
             {
-                int h = Math.Min(12, H - y0);
+                int h = Math.Min(sb, H - y0);
                 for (int hx = 0; hx < B; hx += 160)
                 {
                     int xmin = -1, xmax = -1;
@@ -966,10 +979,10 @@ public static class S1Anzeige
                     if (xmin >= 0) liste.Add(new[] { xmin, y0, xmax - xmin + 1, h });
                 }
             }
-            int n = ((H + 11) / 12) * 2, k = auffrischen++ % n, ky = (k / 2) * 12, kx = (k % 2) * 160;
-            if (!liste.Any(r => r[1] == ky && r[0] >= kx && r[0] < kx + 160)) liste.Add(new[] { kx, ky, 160, Math.Min(12, H - ky) });
+            int n = ((H + sb - 1) / sb) * 2, k = auffrischen++ % n, ky = (k / 2) * sb, kx = (k % 2) * 160;
+            if (!liste.Any(r => r[1] == ky && r[0] >= kx && r[0] < kx + 160)) liste.Add(new[] { kx, ky, 160, Math.Min(sb, H - ky) });
         }
-        foreach (int[] r in liste) Rechteck(s, neu, r[0], r[1], r[2], r[3]);
+        return liste;
     }
     static void Rechteck(HidStream s, byte[] neu, int x, int y, int w, int h)
     {
