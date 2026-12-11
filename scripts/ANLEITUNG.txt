@@ -42,6 +42,7 @@ Die eigene s1-anzeige.ini bleibt dabei erhalten.
 
 Wenn etwas nicht stimmt
 - In s1-anzeige.log steht, was das Programm gemacht hat.
+- Bleiben nach Änderungen Reste stehen: in s1-anzeige.ini streifen=4 einstellen (kleinere Pakete).
 - Sieht das Bild zerhackt aus: in s1-anzeige.ini teilbild=aus einstellen.
 
 Wieder abschalten
