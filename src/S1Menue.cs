@@ -1,4 +1,4 @@
-﻿// S1-Menue: Symbol in der Taskleiste (neben der Uhr) zum Umschalten der S1-Anzeige.
+// S1-Menue: Symbol in der Taskleiste (neben der Uhr) zum Umschalten der S1-Anzeige.
 // Schreibt nur in s1-anzeige.ini im selben Ordner. Die Anzeige selbst liest die Datei jede Sekunde neu.
 using System;
 using System.Collections.Generic;
@@ -13,7 +13,7 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
-static class S1Menue
+static partial class S1Menue
 {
     static string ordner, ini;
     static NotifyIcon symbol;
@@ -22,6 +22,7 @@ static class S1Menue
     static readonly string[][] Designs = {
         new[] { "kacheln", "Kacheln" }, new[] { "tacho", "Tacho" }, new[] { "balken", "Balken" }, new[] { "verlauf", "Verlauf" },
         new[] { "uhr", "Großuhr" }, new[] { "analog", "Analog" }, new[] { "terminal", "Terminal" }, new[] { "nacht", "Nacht" } };
+    static readonly string[][] DesignsHoch = new string[0][];   // Designs, die es nur hochkant gibt (hier keine)
     static readonly string[][] Drehungen = {
         new[] { "0", "Hochkant" }, new[] { "180", "Hochkant, auf dem Kopf" }, new[] { "90", "Quer (90°)" }, new[] { "270", "Quer (270°)" } };
     static readonly int[] Helligkeiten = { 100, 75, 50, 25 };
@@ -30,28 +31,38 @@ static class S1Menue
 
     [DllImport("user32.dll")] static extern bool DestroyIcon(IntPtr h);
 
+    [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
+
     [STAThread]
-    public static int Main()
+    public static int Main(string[] args)
     {
+        try { SetProcessDPIAware(); } catch { }
+        ordner = AppDomain.CurrentDomain.BaseDirectory;
+        ini = Path.Combine(ordner, "s1-anzeige.ini");
+        Application.EnableVisualStyles();
+        // Pruefhilfe ohne sichtbares Fenster: Bilder des Einstellungsfensters in den Programmordner schreiben
+        if (args.Length > 0 && args[0].Equals("/fensterbild", StringComparison.OrdinalIgnoreCase)) { FensterBilder(); return 0; }
         bool neu;
         using (Mutex m = new Mutex(true, "Local\\S1AnzeigeMenue", out neu))
         {
             if (!neu) return 0;
-            ordner = AppDomain.CurrentDomain.BaseDirectory;
-            ini = Path.Combine(ordner, "s1-anzeige.ini");
-            Application.EnableVisualStyles();
             menue = new ContextMenuStrip();
             menue.Opening += delegate { Aufbauen(); };
             symbol = new NotifyIcon();
             symbol.Icon = Zeichen();
             symbol.ContextMenuStrip = menue;
             symbol.Text = Kurztext();
-            symbol.MouseUp += delegate(object o, MouseEventArgs e)
+            // Einfacher Klick: Schnellmenue (kurz warten, ob ein Doppelklick folgt). Doppelklick: Einstellungsfenster.
+            var klick = new System.Windows.Forms.Timer();
+            klick.Interval = SystemInformation.DoubleClickTime;
+            klick.Tick += delegate
             {
-                if (e.Button != MouseButtons.Left) return;
+                klick.Stop();
                 MethodInfo mi = typeof(NotifyIcon).GetMethod("ShowContextMenu", BindingFlags.Instance | BindingFlags.NonPublic);
                 if (mi != null) mi.Invoke(symbol, null);
             };
+            symbol.MouseClick += delegate(object o, MouseEventArgs e) { if (e.Button == MouseButtons.Left) klick.Start(); };
+            symbol.MouseDoubleClick += delegate(object o, MouseEventArgs e) { if (e.Button == MouseButtons.Left) { klick.Stop(); FensterZeigen(); } };
             symbol.Visible = true;
             Application.Run();
             symbol.Visible = false;
@@ -101,7 +112,7 @@ static class S1Menue
                 if (!gefunden) zeilen.Add(k + "=" + v);
             }
             File.WriteAllLines(ini, zeilen, new UTF8Encoding(false));
-            symbol.Text = Kurztext();
+            if (symbol != null) symbol.Text = Kurztext();
         }
         catch (Exception ex)
         {
@@ -128,6 +139,10 @@ static class S1Menue
         var kopf = new ToolStripMenuItem("S1-Anzeige " + (laeuft ? "läuft" : "läuft nicht"));
         kopf.Enabled = false;
         menue.Items.Add(kopf);
+        var einst = new ToolStripMenuItem("Einstellungen öffnen …");
+        einst.Font = new Font(einst.Font, FontStyle.Bold);
+        einst.Click += delegate { FensterZeigen(); };
+        menue.Items.Add(einst);
         menue.Items.Add(new ToolStripSeparator());
 
         string ds = Wert(d, "design", "kacheln");
@@ -135,7 +150,8 @@ static class S1Menue
         for (int i = 0; i < Designs.Length; i++)
             design.DropDownItems.Add(Punkt((i + 1) + "  " + Designs[i][1], ds == Designs[i][0], "design", Designs[i][0]));
         design.DropDownItems.Add(new ToolStripSeparator());
-        design.DropDownItems.Add(Punkt("Alle im Wechsel", ds == "wechsel", "design", "wechsel"));
+        design.DropDownItems.Add(Punkt("Im Wechsel", ds == "wechsel", "design", "wechsel"));
+        design.DropDownItems.Add(WechselAuswahl(d));
         var wechsel = new ToolStripMenuItem("Wechsel alle");
         string wm = Wert(d, "wechselminuten", "5");
         Stufen(wechsel, "wechselminuten", wm, new[] { 1, 5, 15, 60 }, " Minuten");
@@ -226,6 +242,46 @@ static class S1Menue
         return h * 60 + m;
     }
     static string UhrText(int min) { return min % 60 == 0 ? (min / 60).ToString() : (min / 60) + ":" + (min % 60).ToString("00"); }
+
+    // Haken setzen, welche Designs im Wechsel erscheinen. Das Untermenue bleibt beim Anklicken offen.
+    static ToolStripMenuItem WechselAuswahl(Dictionary<string, string> d)
+    {
+        var gueltig = Designs.Select(x => x[0]).ToList();
+        var gewaehlt = Wert(d, "wechselliste", "alle").Split(',').Select(x => x.Trim()).Where(x => gueltig.Contains(x)).ToList();
+        if (gewaehlt.Count == 0) gewaehlt = gueltig.ToList();
+
+        var menu = new ToolStripMenuItem("Welche im Wechsel");
+        menu.DropDown.Closing += delegate(object o, ToolStripDropDownClosingEventArgs e)
+        {
+            if (e.CloseReason == ToolStripDropDownCloseReason.ItemClicked) e.Cancel = true;
+        };
+        var punkte = new List<ToolStripMenuItem>();
+        for (int i = 0; i < Designs.Length; i++)
+        {
+            var p = new ToolStripMenuItem((i + 1) + "  " + Designs[i][1]);
+            p.Checked = gewaehlt.Contains(Designs[i][0]);
+            p.Tag = Designs[i][0];
+            p.Click += delegate(object o, EventArgs e)
+            {
+                var pk = (ToolStripMenuItem)o;
+                if (pk.Checked && punkte.Count(x => x.Checked) == 1) return;   // eines muss bleiben
+                pk.Checked = !pk.Checked;
+                SpeichereWechsel(punkte);
+            };
+            punkte.Add(p);
+            menu.DropDownItems.Add(p);
+        }
+        menu.DropDownItems.Add(new ToolStripSeparator());
+        var alleAn = new ToolStripMenuItem("Alle anhaken");
+        alleAn.Click += delegate { foreach (var p in punkte) p.Checked = true; SpeichereWechsel(punkte); };
+        menu.DropDownItems.Add(alleAn);
+        return menu;
+    }
+    static void SpeichereWechsel(List<ToolStripMenuItem> punkte)
+    {
+        var an = punkte.Where(x => x.Checked).Select(x => (string)x.Tag).ToList();
+        Setzen("wechselliste", an.Count == punkte.Count ? "alle" : string.Join(",", an));
+    }
 
     static ToolStripMenuItem Punkt(string text, bool an, string k, string v)
     {

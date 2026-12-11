@@ -1,4 +1,4 @@
-﻿// S1-Anzeige: Daueranzeige fuer das Frontdisplay des Acemagic S1.
+// S1-Anzeige: Daueranzeige fuer das Frontdisplay des Acemagic S1.
 // Laeuft ohne Fenster im Hintergrund (Start ueber die Aufgabenplanung beim Systemstart).
 // Vier Designs (kacheln, tacho, balken, verlauf), Drehung 0/90/180/270, Umschalten ueber s1-anzeige.ini ohne Neustart.
 // Erstes Bild komplett, danach nur geaenderte Bloecke (Teil-Update), Lebenszeichen jede Sekunde.
@@ -36,10 +36,11 @@ public static class S1Anzeige
 
     // Einstellungen
     static bool teilbild = true;
-    internal static int streifen = 6;            // Streifenbreite beim Teilbild; 6 x 170 = 1020 Pixel je Paket
+    internal static int streifen = 12;           // Streifenbreite beim Teilbild; 12 x 170 = 2040 Pixel je Paket
     static int messintervall = 2, drehung = 0, wechselminuten = 5, helligkeit = 100, nachtvon = 22 * 60, nachtbis = 7 * 60, nachthelligkeit = 30;   // Nachtzeiten in Minuten ab Mitternacht
     static string nachtmodus = "aus";   // aus | dimmen | design
     static string design = "kacheln";
+    static string[] wechselliste = null;   // Designs fuer design=wechsel; null = alle
     static DateTime iniStand = DateTime.MinValue, startzeit = DateTime.Now;
 
     [DllImport("kernel32.dll")] static extern ulong GetTickCount64();
@@ -91,9 +92,11 @@ public static class S1Anzeige
                     "# Einstellungen der S1-Anzeige. Aenderungen gelten nach etwa einer Sekunde, ohne Neustart.\r\n" +
                     "#\r\n" +
                     "# design = kacheln | tacho | balken | verlauf | uhr | analog | terminal | nacht | wechsel\r\n" +
-                    "#   wechsel: alle Designs wechseln sich alle 'wechselminuten' ab\r\n" +
+                    "#   wechsel: die Designs aus wechselliste wechseln sich alle 'wechselminuten' ab\r\n" +
                     "design=kacheln\r\n" +
                     "wechselminuten=5\r\n" +
+                    "# wechselliste: Designs mit Komma getrennt, zum Beispiel kacheln,tacho,uhr. alle = jedes Design\r\n" +
+                    "wechselliste=alle\r\n" +
                     "#\r\n" +
                     "# drehung = 0 | 90 | 180 | 270\r\n" +
                     "#   0 und 180: hochkant (180 = auf dem Kopf), 90 und 270: quer\r\n" +
@@ -102,9 +105,9 @@ public static class S1Anzeige
                     "# teilbild=an   schickt nur geaenderte Stellen (schnell, Uhr laeuft sekundengenau)\r\n" +
                     "# teilbild=aus  schickt immer das ganze Bild (langsam, Uhr nur minutengenau)\r\n" +
                     "teilbild=an\r\n" +
-                    "# Breite der Streifen beim Teilbild in Pixeln (4 bis 12). 6 haelt jedes Paket unter 1024 Pixeln,\r\n" +
-                    "# 12 war die Einstellung bis Version 1.0 (fast volle Pakete).\r\n" +
-                    "streifen=6\r\n" +
+                    "# Breite der Streifen beim Teilbild in Pixeln (4 bis 12). 12 baut das Bild am schnellsten auf.\r\n" +
+                    "# Bleiben nach Aenderungen Reste stehen: 6 (jedes Paket unter 1024 Pixeln) oder 4.\r\n" +
+                    "streifen=12\r\n" +
                     "#\r\n" +
                     "# Sekunden zwischen neuen Messwerten (1 bis 60)\r\n" +
                     "messintervall=2\r\n" +
@@ -124,6 +127,7 @@ public static class S1Anzeige
             DateTime stand = File.GetLastWriteTime(iniDatei);
             if (stand == iniStand) return;
             iniStand = stand;
+            string[] liste = null;
             foreach (string z in File.ReadAllLines(iniDatei))
             {
                 string t = z.Trim();
@@ -141,8 +145,14 @@ public static class S1Anzeige
                 if (k == "nachtvon" && UhrzeitLesen(v, out n)) nachtvon = n;
                 if (k == "nachtbis" && UhrzeitLesen(v, out n)) nachtbis = n;
                 if (k == "nachtmodus" && (v == "aus" || v == "dimmen" || v == "design")) nachtmodus = v;
+                if (k == "wechselliste")
+                {
+                    liste = v.Split(',').Select(x => x.Trim()).Where(x => Designs.Contains(x)).Distinct().ToArray();
+                    if (liste.Length == 0) liste = null;
+                }
             }
-            Log((start ? "Start. " : "Einstellungen geaendert. ") + "Design: " + design + ", Drehung: " + drehung + ", Teilbild: " + (teilbild ? "an, Streifen " + streifen + " px" : "aus") + ", Messintervall: " + messintervall + " s, Helligkeit: " + helligkeit + " %, Nachtmodus: " + nachtmodus + " (" + UhrzeitText(nachtvon) + " bis " + UhrzeitText(nachtbis) + " Uhr, " + nachthelligkeit + " %)");
+            wechselliste = liste;
+            Log((start ? "Start. " : "Einstellungen geaendert. ") + "Design: " + design + ", Wechsel: " + (wechselliste == null ? "alle" : string.Join(",", wechselliste)) + ", Drehung: " + drehung + ", Teilbild: " + (teilbild ? "an, Streifen " + streifen + " px" : "aus") + ", Messintervall: " + messintervall + " s, Helligkeit: " + helligkeit + " %, Nachtmodus: " + nachtmodus + " (" + UhrzeitText(nachtvon) + " bis " + UhrzeitText(nachtbis) + " Uhr, " + nachthelligkeit + " %)");
         }
         catch (Exception ex) { Log("Einstellungen nicht lesbar: " + ex.Message); }
     }
@@ -152,7 +162,9 @@ public static class S1Anzeige
         if (IstNacht && nachtmodus == "design") return "nacht";
         if (design != "wechsel") return design;
         int i = (int)((DateTime.Now - startzeit).TotalMinutes / wechselminuten);
-        return Designs[i % Designs.Length];
+        string[] liste = wechselliste == null ? Designs : Designs.Where(x => wechselliste.Contains(x)).ToArray();
+        if (liste.Length == 0) liste = Designs;
+        return liste[i % liste.Length];
     }
     static bool Quer { get { return drehung == 90 || drehung == 270; } }
     // "22", "22:30" oder "22.30" in Minuten ab Mitternacht
@@ -934,7 +946,7 @@ public static class S1Anzeige
     // Nur geaenderte Stellen schicken, in Streifen, die zur Lage des Bildes passen:
     // hochkant 'streifen' x bis 170 Pixel (im Speicher senkrecht), quer bis 160 x 'streifen' Pixel (waagrecht).
     // Ein Balken, eine Zeile oder ein Zeiger passt so meist in wenige Pakete und springt nicht stueckweise.
-    // Standard 6: hoechstens 1020 Pixel je Paket. Das Paket fasst gut 2000 Pixel, die Firmware quittiert
+    // Standard 12 (bis 2040 Pixel, baut zuegig auf); 6 haelt jedes Paket unter 1024 Pixeln. Die Firmware quittiert
     // fast volle Pakete aber gelegentlich mit Fehlern (beobachtet im Projekt M-Lietz/acemagic-s1-display).
     // Dazu wird jede Sekunde ein weiterer Streifen aufgefrischt, falls das Display einmal ein Paket verschluckt hat.
     static int auffrischen = 0;
